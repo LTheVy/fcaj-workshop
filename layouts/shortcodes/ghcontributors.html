@@ -1,3 +1,4 @@
+
 <style type="text/css">
   .ghContributors {
     display: flex;
@@ -10,31 +11,51 @@
     display: inline-flex;
     margin-bottom: 5px;
   }
+
   .ghContributors > div label {
     padding-left: 4px;
   }
+
   .ghContributors > div span {
     font-size: x-small;
     padding-left: 4px;
   }
 </style>
-<div class="ghContributors">
-  {{ $url := .Get 0 }} {{ range getJSON $url }}
-  <div>
-    <img
-      src="{{.avatar_url}}"
-      class="inline"
-      width="32"
-      height="32"
-      style="
-        height: 32px;
-        height: 32px;
-        margin-bottom: 0.25em;
-        vertical-align: middle;
-      "
-    />
-    <label><a href="{{.html_url}}">@{{.login}}</a></label>
-    <span class="contributions">{{.contributions}} commits</span>
-  </div>
-  {{ end }}
-</div>
+
+{{- $url := .Get 0 -}}
+{{- $remote := try (resources.GetRemote $url) -}}
+
+{{- with $remote.Err }}
+  <p>Unable to retrieve GitHub contributors: {{ . }}</p>
+{{- else }}
+  {{- with $remote.Value }}
+    {{- $contributors := . | transform.Unmarshal }}
+
+    <div class="ghContributors">
+      {{- range $contributors }}
+        <div>
+          <img
+            src="{{ .avatar_url }}"
+            class="inline"
+            width="32"
+            height="32"
+            style="
+              height: 32px;
+              margin-bottom: 0.25em;
+              vertical-align: middle;
+            "
+            alt="{{ .login }}"
+          />
+          <label>
+            <a href="{{ .html_url }}" target="_blank" rel="noopener noreferrer">
+              @{{ .login }}
+            </a>
+          </label>
+          <span class="contributions">
+            {{ .contributions }} commits
+          </span>
+        </div>
+      {{- end }}
+    </div>
+  {{- end }}
+{{- end }}

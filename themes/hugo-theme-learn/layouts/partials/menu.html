@@ -1,7 +1,4 @@
-<nav
-  id="sidebar"
-  class="{{if $.Site.Params.showVisitedLinks }}showVisitedLinks{{end}}"
->
+<nav id="sidebar" class="{{if $.Site.Params.showVisitedLinks }}showVisitedLinks{{end}}">
   {{ $currentNode := . }} {{ $showvisitedlinks := .Site.Params.showVisitedLinks
   }}
   <div id="header-wrapper">
@@ -28,9 +25,7 @@
       <ul>
         {{ range sort . "Weight"}}
         <li>
-          {{.Pre}}<a class="padding" href="{{.URL | absLangURL }}"
-            >{{safeHTML .Name}}</a
-          >{{.Post}}
+          {{.Pre}}<a class="padding" href="{{.URL | absLangURL }}">{{safeHTML .Name}}</a>{{.Post}}
         </li>
         {{end}}
       </ul>
@@ -46,39 +41,15 @@
             <i class="fas fa-language fa-fw"></i>
             <div class="select-style">
               <select id="select-language" onchange="location = this.value;">
-                {{ $siteLanguages := .Site.Languages}} {{ $pageLang :=
-                .Page.Lang}} {{ range .Page.AllTranslations }} {{ $translation
-                := .}} {{ range $siteLanguages }} {{ if eq $translation.Lang
-                .Lang }} {{ $selected := false }} {{ if eq $pageLang .Lang}}
-                <option
-                  id="{{ $translation.Language }}"
-                  value="{{ $translation.Permalink }}"
-                  selected
-                >
-                  {{ .LanguageName }}
+                {{ range .Page.AllTranslations }}
+                <option value="{{ .Permalink }}" {{ if eq .Lang $.Page.Lang }}selected{{ end }}>
+                  {{ .Language.Label }}
                 </option>
-                {{ else }}
-                <option
-                  id="{{ $translation.Language }}"
-                  value="{{ $translation.Permalink }}"
-                >
-                  {{ .LanguageName }}
-                </option>
-                {{ end }} {{ end }} {{ end }} {{ end }}
+                {{ end }}
               </select>
-              <svg
-                version="1.1"
-                id="Capa_1"
-                xmlns="http://www.w3.org/2000/svg"
-                xmlns:xlink="http://www.w3.org/1999/xlink"
-                x="0px"
-                y="0px"
-                width="255px"
-                height="255px"
-                viewBox="0 0 255 255"
-                style="enable-background: new 0 0 255 255"
-                xml:space="preserve"
-              >
+              <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg"
+                xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="255px" height="255px"
+                viewBox="0 0 255 255" style="enable-background: new 0 0 255 255" xml:space="preserve">
                 <g>
                   <g id="arrow-drop-down">
                     <polygon points="0,63.75 127.5,191.25 255,63.75 		" />
@@ -90,9 +61,8 @@
         </li>
         {{end}} {{ if $showvisitedlinks}}
         <li>
-          <a class="padding" href="#" data-clear-history-toggle=""
-            ><i class="fas fa-history fa-fw"></i> {{T "Clear-History"}}</a
-          >
+          <a class="padding" href="#" data-clear-history-toggle=""><i class="fas fa-history fa-fw"></i> {{T
+            "Clear-History"}}</a>
         </li>
         {{ end }}
       </ul>
@@ -108,15 +78,11 @@ $currentNode := .currentnode }} {{ $currentFileUniqueID := "" }} {{ with
 $currentNode.File }}{{ $currentFileUniqueID = .UniqueID }}{{ end }} {{with
 .sect}} {{if and .IsSection (or (not .Params.hidden) $.showhidden)}} {{safeHTML
 .Params.head}}
-<li
-  data-nav-id="{{.RelPermalink}}"
-  title="{{.Title}}"
-  class="dd-item 
+<li data-nav-id="{{.RelPermalink}}" title="{{.Title}}" class="dd-item 
         {{if .IsAncestor $currentNode }}parent{{end}}
         {{if eq .File.UniqueID $currentFileUniqueID}}active{{end}}
         {{if .Params.alwaysopen}}parent{{end}}
-        "
->
+        ">
   <a href="{{.RelPermalink}}">
     {{safeHTML .Params.Pre}}{{or .Params.menuTitle .LinkTitle .Title}}{{safeHTML
     .Params.Post}} {{ if $showvisitedlinks}}
@@ -140,17 +106,11 @@ $currentNode.File }}{{ $currentFileUniqueID = .UniqueID }}{{ end }} {{with
   {{ end }}
 </li>
 {{else}} {{ if not .Params.Hidden }}
-<li
-  data-nav-id="{{.RelPermalink}}"
-  title="{{.Title}}"
-  class="dd-item {{if eq .File.UniqueID $currentFileUniqueID}}active{{end}}"
->
+<li data-nav-id="{{.RelPermalink}}" title="{{.Title}}"
+  class="dd-item {{if eq .File.UniqueID $currentFileUniqueID}}active{{end}}">
   <a href="{{ .RelPermalink}}">
     {{safeHTML .Params.Pre}}{{or .Params.menuTitle .LinkTitle .Title}}{{safeHTML
-    .Params.Post}} {{ if $showvisitedlinks}}<i
-      class="fas fa-check read-icon"
-    ></i
-    >{{end}}
+    .Params.Post}} {{ if $showvisitedlinks}}<i class="fas fa-check read-icon"></i>{{end}}
   </a>
 </li>
 {{ end }} {{end}} {{ end }} {{ end }}
