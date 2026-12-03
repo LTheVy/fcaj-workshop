@@ -1,6 +1,6 @@
 ---
 title: "Worklog Tuần 1"
-date: 2026-09-28
+date: 28/9/2026
 weight: 1
 chapter: false
 pre: " <b> 1.1. </b> "
@@ -20,10 +20,10 @@ pre: " <b> 1.1. </b> "
 ### Các công việc cần triển khai trong tuần này:
 | Thứ | Công việc                                                                                                                                                                                   | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu                            |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | ----------------------------------------- |
-| 2   | - Tìm hiểu tổng quan về AWS Cloud và AWS Free Tier.<br>- Tìm hiểu các nhóm dịch vụ AWS cơ bản: Compute, Storage, Networking, Database, Security và Management.<br>- Tìm hiểu các lựa chọn AWS Free Plan và Paid Plan.<br>- Tìm hiểu quy trình đăng ký và khởi tạo AWS Account.<br> **Thực hành**: Đăng ký AWS Account nhận 100$ credit.                                                                                             | 28/09/2026   | 28/09/2026      | [Creating Your First AWS Account](https://000001.awsfcaj.com/) |
-| 3   | - Tìm hiểu thông tin về credit.<br>- Tìm hiểu 5 cách nhận thêm tối đa 100$ credit.<br> **Thực hành**: Thực hiện hoạt động launch EC2 instance nhận thêm 20$ credit.                                            | 29/09/2026   | 29/09/2026      | [Creating Your First AWS Account](https://000001.awsfcaj.com/) |
-| 4   |  **Thực hành**:<br>- Tạo Cost Budget, cấu hình ngưỡng cảnh báo và kiểm tra thiết lập thông báo.<br>- Sử dụng model trong Amazon Bedrock playground.<br>- Tạo web app với AWS Lambda.<br>- Tạo Aurora database. Hoàn thành việc nhận credit thêm. | 30/09/2026   | 30/09/2026      | [Managing Costs with AWS Budgets](https://000007.awsfcaj.com/) |
-| 5   | - Tìm hiểu AWS Cost Management và AWS Budgets.<br>- Tìm hiểu các loại ngân sách: Cost Budget, Usage Budget, Reserved Instance Budget và Savings Plans Budget.<br> **Thực hành**: Tạo Cost Budget, cấu hình ngưỡng cảnh báo và kiểm tra thiết lập thông báo.                  | 01/10/2026   | 01/10/2026      | [Getting Help with AWS Support](https://000009.awsfcaj.com/) |
+| 2   | - Tìm hiểu tổng quan về AWS Cloud và AWS Free Tier.<br>- Tìm hiểu các nhóm dịch vụ AWS cơ bản: Compute, Storage, Networking, Database, Security và Management.<br>- Tìm hiểu các lựa chọn AWS Free Plan và Paid Plan.<br>- Tìm hiểu quy trình đăng ký và khởi tạo AWS Account.<br> Thực hành: Đăng ký AWS Account nhận 100$ credit.                                                                                             | 28/09/2026   | 28/09/2026      | [Creating Your First AWS Account](https://000001.awsfcaj.com/) |
+| 3   | - Tìm hiểu thông tin về credit.<br>- Tìm hiểu 5 cách nhận thêm tối đa 100$ credit.<br> Thực hành: Thực hiện hoạt động launch EC2 instance nhận thêm 20$ credit.                                            | 29/09/2026   | 29/09/2026      | [Creating Your First AWS Account](https://000001.awsfcaj.com/) |
+| 4   |  Thực hành:<br>- Tạo Cost Budget, cấu hình ngưỡng cảnh báo và kiểm tra thiết lập thông báo.<br>- Sử dụng model trong Amazon Bedrock playground.<br>- Tạo web app với AWS Lambda.<br>- Tạo Aurora database. Hoàn thành việc nhận credit thêm. | 30/09/2026   | 30/09/2026      | [Managing Costs with AWS Budgets](https://000007.awsfcaj.com/) |
+| 5   | - Tìm hiểu AWS Cost Management và AWS Budgets.<br>- Tìm hiểu các loại ngân sách: Cost Budget, Usage Budget, Reserved Instance Budget và Savings Plans Budget.<br> Thực hành: Tạo Cost Budget, cấu hình ngưỡng cảnh báo và kiểm tra thiết lập thông báo.                  | 01/10/2026   | 01/10/2026      | [Getting Help with AWS Support](https://000009.awsfcaj.com/) |
 | 6   | - Tìm hiểu dịch vụ AWS Support và vai trò của bộ phận hỗ trợ AWS.<br>- Tìm hiểu các AWS Support Plans và phạm vi hỗ trợ của từng gói.<br>- Tìm hiểu các loại Support Request và mức độ nghiêm trọng.<br>- Tìm hiểu quy trình truy cập AWS Support Center và quản lý yêu cầu hỗ trợ.                                                                                         | 02/10/2026   | 02/10/2026      | [Getting Help with AWS Support](https://000009.awsfcaj.com/) |
 
 
