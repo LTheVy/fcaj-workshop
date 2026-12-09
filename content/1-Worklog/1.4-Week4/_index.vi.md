@@ -43,3 +43,4 @@ pre: " <b> 1.4. </b> "
   * Thực hành cấp quyền cho EC2 Instance thông qua IAM Role và upload file lên S3 bằng Python Boto3.
   * Hiểu cơ chế Temporary Security Credentials thông qua EC2 Instance Profile và AWS STS.
   * Nắm được lợi ích bảo mật của IAM Role so với việc lưu Access Key và Secret Access Key trực tiếp trong mã nguồn.
+

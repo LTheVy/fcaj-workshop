@@ -59,3 +59,4 @@ pre: " <b> 1.1. </b> "
   * Nắm được vai trò và phạm vi hỗ trợ của AWS Support.
   * Phân biệt các AWS Support Plans.
   * Hiểu các loại Support Request và mức độ nghiêm trọng của yêu cầu hỗ trợ.
+
