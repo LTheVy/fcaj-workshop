@@ -1,31 +1,51 @@
 ---
 title: "Blog 2"
-date: 2024-01-01
-weight: 1
+date: 2026-11-26T21:38:00+07:00
+weight: 2
 chapter: false
 pre: " <b> 3.2. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy verbatim** for your report, including this warning.
-{{% /notice %}}
 
-# SESSION POLICIES IN AMAZON EKS POD IDENTITY
+## Handling 1,000+ Requests per Second: A Q&A on Decoupling with SQS, DLQ, and EventBridge
 
-Amazon EKS Pod Identity has recently added the session policies feature, allowing you to narrow IAM permissions flexibly and precisely for each pod without needing to create many separate IAM roles. This is an important step forward that helps apply the principle of least privilege more effectively in large-scale Kubernetes environments.
+### Publication Details
 
-Key points to know:
+- **Author** · Khắc Dương
+- **Published** · 26 November 2026, 21:38
+- **Community** · AWS Study Group VN
+- [View the original Facebook post](https://www.facebook.com/photo?fbid=1889135855852523&set=gm.2350425189055773&idorvanity=660548818043427)
 
-* A session policy is an inline IAM policy specified when creating or updating a Pod Identity association.
-* Effective permissions = intersection between the IAM role permissions and the session policy → the session policy can only narrow permissions, not expand them.
-* Helps avoid over-permissioning when reusing a single IAM role for multiple workloads with different needs.
-* Supports both same-account and cross-account (via IAM role chaining).
-* Significantly reduces the number of IAM roles that need to be managed, helping avoid hitting IAM quota limits in large clusters.
-* Easily configured through the AWS Management Console, AWS CLI, or AWS SDK when creating an association between a Kubernetes ServiceAccount and an IAM role.
+## Core content
 
-This feature is especially useful when you have many applications running on the same IAM role but need different permission restrictions (for example: one pod only reads a specific S3 bucket, another pod only calls certain APIs).
+The post uses a flash sale or a widespread incident producing a burst of **1,000+ requests per second** to explain how to decouple request intake from processing.
 
-...Image...
+### Q1. Why enqueue to SQS instead of invoking the processing Lambda directly?
 
-...Link...
+API Gateway integrates with SQS SendMessage and returns **202 Accepted** only after enqueue succeeds. The **under-50-ms** Fast ACK is an illustrative target to validate under load. The example uses **FeedbackProcessingQueue**, a **30-second** visibility timeout, and **four-day** retention. In deployment, align visibility timeout with function duration and AWS guidance.
 
-...Guide...
+### Q2. How does batch processing protect downstream services?
+
+The example configures an event source mapping with **BatchSize = 10**. Set an appropriate concurrency limit for the database or AI service. Batch size controls messages per invocation. **ReportBatchItemFailures** returns failed message IDs so those messages can be retried separately. The consumer still needs idempotency.
+
+### Q3. How does a DLQ isolate poison messages?
+
+The redrive policy sets **maxReceiveCount** to determine when individual messages move to **FeedbackProcessingDLQ**. Once the cause is fixed, operators can redrive retained messages to the source queue and track the result. This provides isolation and recovery within the retention period. Reliability also depends on successful enqueue, queue configuration, and duplicate handling.
+
+### Q4. How are feedback and alerts delivered?
+
+The consumer stores feedback in the DynamoDB **CustomerFeedback** table with a **180-day** TTL and publishes to **CustomerFeedbackBus**. The **CRITICAL_NEG** EventBridge rule routes alerts through SNS to email and SMS. Telegram requires an intermediary integration. Additional consumers can be added via rules. If every saved record must produce a matching event, account for partial failure between the database write and event publication, for example with a transactional outbox.
+
+What BatchSize and maxReceiveCount have worked well for your workload?
+
+## Architecture Diagram
+
+![API Gateway, SQS, Lambda, DynamoDB, EventBridge, and DLQ architecture](../../images/3-BlogsPosted/sqs-dlq-eventbridge-decoupling.png)
+
+## References
+
+1. [Amazon SQS Dead-Letter Queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
+2. [SQS DLQ Redrive](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues-redrive.html)
+3. [Lambda Partial Batch Responses for SQS](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#services-sqs-batchfailurereporting)
+4. [Configuring an SQS event source mapping](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html)
+5. [Amazon EventBridge Event Buses](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html)
+6. [AWS Transactional Outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)

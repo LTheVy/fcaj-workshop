@@ -1,31 +1,51 @@
 ---
 title: "Blog 2"
-date: 2024-01-01
-weight: 1
+date: 2026-11-26T21:38:00+07:00
+weight: 2
 chapter: false
 pre: " <b> 3.2. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
 
-# SESSION POLICIES TRONG AMAZON EKS POD IDENTITY
+## Hệ thống hứng 1,000+ request/giây cùng lúc: Hỏi - Đáp nhanh về kiến trúc tách tải với SQS, DLQ và EventBridge
 
-Amazon EKS Pod Identity vừa bổ sung tính năng session policies, cho phép bạn thu hẹp quyền IAM một cách linh hoạt và chính xác cho từng pod mà không cần tạo thêm nhiều IAM roles riêng biệt. Đây là bước tiến quan trọng giúp áp dụng nguyên tắc least privilege hiệu quả hơn trong môi trường Kubernetes quy mô lớn.
+### Thông tin đăng bài
 
-Các điểm chính cần nắm:
+- **Tác giả** · Khắc Dương
+- **Ngày đăng** · 26/11/2026, 21:38
+- **Cộng đồng** · AWS Study Group VN
+- [Xem bài gốc trên Facebook](https://www.facebook.com/photo?fbid=1889135855852523&set=gm.2350425189055773&idorvanity=660548818043427)
 
-* Session policy là một IAM policy inline được chỉ định khi tạo hoặc cập nhật Pod Identity association.
-* Quyền hiệu quả = intersection (giao) giữa permissions của IAM role và session policy → session policy chỉ có thể thu hẹp, không thể mở rộng quyền.
-* Giúp tránh tình trạng over-permissioning khi reuse chung một IAM role cho nhiều workloads có nhu cầu khác nhau.
-* Hỗ trợ cả same-account và cross-account (qua IAM role chaining).
-* Giảm đáng kể số lượng IAM roles cần quản lý, tránh chạm giới hạn quota IAM trong cluster lớn.
-* Cấu hình dễ dàng qua AWS Management Console, AWS CLI hoặc AWS SDK khi tạo association giữa Kubernetes ServiceAccount và IAM role.
+## Nội dung chính
 
-Tính năng này đặc biệt hữu ích khi bạn có nhiều ứng dụng chạy trên cùng một IAM role nhưng cần giới hạn quyền khác nhau (ví dụ: một pod chỉ đọc S3 bucket cụ thể, pod khác chỉ gọi một số API nhất định).
+Bài viết dùng tình huống flash sale hoặc sự cố diện rộng có thể tạo đợt tăng lên **1.000+ request/giây** để giải thích cách tách đường nhận yêu cầu khỏi đường xử lý.
 
-...Hình ảnh...
+### Q1. Vì sao đưa SQS vào giữa API Gateway và Lambda?
 
-...Link...
+API Gateway tích hợp SQS SendMessage và chỉ trả **202 Accepted** sau khi yêu cầu enqueue thành công. **Dưới 50 ms** là mục tiêu minh họa của Fast ACK, cần kiểm chứng bằng tải thực tế. Queue ví dụ là **FeedbackProcessingQueue**, visibility timeout **30 giây**, retention **4 ngày**. Visibility timeout cần phù hợp với thời gian chạy hàm và được cấu hình theo hướng dẫn AWS.
 
-...Hướng dẫn...
+### Q2. Lambda xử lý theo lô như thế nào?
+
+Event source mapping ví dụ nhận **BatchSize = 10**. Để bảo vệ cơ sở dữ liệu hoặc AI service, cần cấu hình giới hạn concurrency phù hợp vì kích thước lô chỉ quyết định số tin mỗi lần gọi. **ReportBatchItemFailures** trả về ID của các message lỗi để retry riêng, giảm xử lý lại các message đã thành công. Consumer vẫn cần idempotency.
+
+### Q3. Xử lý poison message bằng DLQ như thế nào?
+
+Redrive policy dùng **maxReceiveCount** để quy định giới hạn số lần nhận trước khi chuyển message sang **FeedbackProcessingDLQ**. Khi đã sửa nguyên nhân, người vận hành có thể redrive các message còn hạn về queue nguồn và theo dõi kết quả. Cơ chế này hỗ trợ cách ly và phục hồi trong thời hạn lưu. Độ tin cậy còn phụ thuộc vào enqueue, retention, cấu hình và việc xử lý bản tin lặp.
+
+### Q4. Ghi phản hồi và phát cảnh báo ra sao?
+
+Consumer ghi vào bảng **CustomerFeedback** trên DynamoDB với TTL **180 ngày** và phát sự kiện lên **CustomerFeedbackBus**. Rule **CRITICAL_NEG** đưa cảnh báo qua SNS tới email và SMS. Telegram cần một tích hợp trung gian. Có thể thêm đích tiêu thụ qua rule mới. Nếu nghiệp vụ yêu cầu mỗi phản hồi đã ghi phải có sự kiện tương ứng, cần xử lý tình huống một trong hai thao tác thành công riêng lẻ, chẳng hạn dùng transactional outbox.
+
+Bạn thường chọn BatchSize và maxReceiveCount thế nào cho workload thực tế?
+
+## Sơ đồ minh họa
+
+![Sơ đồ API Gateway, SQS, Lambda, DynamoDB, EventBridge và DLQ](../../../images/3-BlogsPosted/sqs-dlq-eventbridge-decoupling.png)
+
+## Tài liệu tham khảo
+
+1. [Amazon SQS Dead-Letter Queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
+2. [SQS DLQ Redrive](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues-redrive.html)
+3. [Lambda Partial Batch Responses for SQS](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#services-sqs-batchfailurereporting)
+4. [Configuring an SQS event source mapping](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html)
+5. [Amazon EventBridge Event Buses](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html)
+6. [AWS Transactional Outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)

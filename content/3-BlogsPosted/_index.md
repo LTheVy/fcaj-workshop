@@ -6,17 +6,28 @@ chapter: false
 pre: " <b> 3. </b> "
 ---
 
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy verbatim** for your own report, including this warning.
-{{% /notice %}}
+Three technical posts by the team, published in AWS Study Group VN. Each page contains publication details, the article, its diagram, and references.
 
-This section will list and introduce the blogs you have posted to [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj). For example:
+## 1. Three AWS Serverless Cost Myths That Can Inflate Your Bill
 
-###  [Blog 1 - SESSION POLICIES IN AMAZON EKS POD IDENTITY](3.1-Blog1/)
-This blog introduces the newly added session policies feature in Amazon EKS Pod Identity, which allows you to narrow IAM permissions flexibly and precisely for each pod without needing to create multiple separate IAM roles. This is an important step forward that helps apply the principle of least privilege more effectively in large-scale Kubernetes environments.
+**Khắc Dương** · 26 November 2026, 21:38
 
-###  [Blog 2 - ...](3.2-Blog2/)
-This blog introduces the newly added session policies feature in Amazon EKS Pod Identity, which allows you to narrow IAM permissions flexibly and precisely for each pod without needing to create multiple separate IAM roles. This is an important step forward that helps apply the principle of least privilege more effectively in large-scale Kubernetes environments.
+Cost optimization across three layers using AWS Lambda Power Tuning, DynamoDB TTL, and Amazon S3 Lifecycle.
 
-###  [Blog 3 - ...](3.3-Blog3/)
-This blog introduces the newly added session policies feature in Amazon EKS Pod Identity, which allows you to narrow IAM permissions flexibly and precisely for each pod without needing to create multiple separate IAM roles. This is an important step forward that helps apply the principle of least privilege more effectively in large-scale Kubernetes environments.
+[Read blog 1](./3.1-blog1/index.html)
+
+## 2. Handling 1,000+ Requests per Second: A Q&A on Decoupling with SQS, DLQ, and EventBridge
+
+**Khắc Dương** · 26 November 2026, 21:38
+
+Asynchronous intake, batch processing, poison-message isolation, and alert routing.
+
+[Read blog 2](./3.2-blog2/index.html)
+
+## 3. Designing a Serverless Batch Pipeline with EventBridge Scheduler and DynamoDB GSI
+
+**Triệu Phúc Hiếu** · 27 November 2026, 14:37
+
+Two retry layers, a sparse district-based GSI, and a reduction from 25 to 3 Weather API calls in the test dataset.
+
+[Read blog 3](./3.3-blog3/index.html)

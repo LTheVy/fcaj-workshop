@@ -6,17 +6,28 @@ chapter: false
 pre: " <b> 3. </b> "
 ---
 
-{{% notice warning %}}  
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
+Ba bài viết kỹ thuật của nhóm đã đăng trong AWS Study Group VN. Mỗi trang có thông tin đăng bài, nội dung, sơ đồ minh họa và tài liệu tham khảo.
 
-Tại đây sẽ là phần liệt kê, giới thiệu các blogs mà các bạn đã đăng trên [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj). Ví dụ:
+## 1. 3 ngộ nhận về chi phí Serverless trên AWS khiến hóa đơn phình to mà ít người để ý
 
-###  [Blog 1 - SESSION POLICIES TRONG AMAZON EKS POD IDENTITY](3.1-Blog1/)
-Blog này giới thiệu Amazon EKS Pod Identity vừa bổ sung tính năng session policies, cho phép bạn thu hẹp quyền IAM một cách linh hoạt và chính xác cho từng pod mà không cần tạo thêm nhiều IAM roles riêng biệt. Đây là bước tiến quan trọng giúp áp dụng nguyên tắc least privilege hiệu quả hơn trong môi trường Kubernetes quy mô lớn.
+**Khắc Dương** · 26/11/2026, 21:38
 
-###  [Blog 2 - ...](3.2-Blog2/)
-Blog này giới thiệu Amazon EKS Pod Identity vừa bổ sung tính năng session policies, cho phép bạn thu hẹp quyền IAM một cách linh hoạt và chính xác cho từng pod mà không cần tạo thêm nhiều IAM roles riêng biệt. Đây là bước tiến quan trọng giúp áp dụng nguyên tắc least privilege hiệu quả hơn trong môi trường Kubernetes quy mô lớn.
+Tối ưu chi phí ở ba tầng với AWS Lambda Power Tuning, DynamoDB TTL và Amazon S3 Lifecycle.
 
-###  [Blog 3 - ...](3.3-Blog3/)
-Blog này giới thiệu Amazon EKS Pod Identity vừa bổ sung tính năng session policies, cho phép bạn thu hẹp quyền IAM một cách linh hoạt và chính xác cho từng pod mà không cần tạo thêm nhiều IAM roles riêng biệt. Đây là bước tiến quan trọng giúp áp dụng nguyên tắc least privilege hiệu quả hơn trong môi trường Kubernetes quy mô lớn.
+[Đọc bài 1](./3.1-blog1/index.html)
+
+## 2. Hệ thống hứng 1,000+ request/giây cùng lúc: Hỏi - Đáp nhanh về kiến trúc tách tải với SQS, DLQ và EventBridge
+
+**Khắc Dương** · 26/11/2026, 21:38
+
+Thiết kế intake bất đồng bộ, xử lý theo lô, cách ly bản tin lỗi và phát sự kiện cảnh báo.
+
+[Đọc bài 2](./3.2-blog2/index.html)
+
+## 3. Thiết kế Serverless Batch Pipeline với EventBridge Scheduler và DynamoDB GSI: một vài quyết định kiến trúc từ quá trình triển khai
+
+**Triệu Phúc Hiếu** · 27/11/2026, 14:37
+
+Phân tách hai tầng retry, dùng sparse GSI theo khu vực và giảm lượt gọi Weather API từ 25 xuống 3 trong bộ dữ liệu thử.
+
+[Đọc bài 3](./3.3-blog3/index.html)
