@@ -5,111 +5,55 @@ weight: 2
 chapter: false
 pre: " <b> 2. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy verbatim** for your report, including this warning.
-{{% /notice %}}
 
-In this section, you need to summarize the contents of the workshop that you **plan** to conduct.
+# AgriPulse: Serverless Farm Cost Ledger, Break-Even Analytics and Peer Benchmarking for Robusta Cooperatives
 
-# IoT Weather Platform for Lab Research
-## A Unified AWS Serverless Solution for Real-Time Weather Monitoring
+**Proposal v3.2 · 27 November 2026**
 
-### 1. Executive Summary
-The IoT Weather Platform is designed for the ITea Lab team in Ho Chi Minh City to enhance weather data collection and analysis. It supports up to 5 weather stations, with potential scalability to 10-15, utilizing Raspberry Pi edge devices with ESP32 sensors to transmit data via MQTT. The platform leverages AWS Serverless services to deliver real-time monitoring, predictive analytics, and cost efficiency, with access restricted to 5 lab members via Amazon Cognito.
+## Problem and value
 
-### 2. Problem Statement
-### What’s the Problem?
-Current weather stations require manual data collection, becoming unmanageable with multiple units. There is no centralized system for real-time data or analytics, and third-party platforms are costly and overly complex.
+Coffee farmers can struggle to know their cost per kilogram of green coffee: costs are spread across a season, family labour often goes unrecorded, and harvests are weighed in different forms. AgriPulse is a shared four-member FCAJ workshop (four engineering weeks, `ap-southeast-1`) aimed at Robusta cooperatives in Dak Lak. No partner cooperative is confirmed yet. It records seasonal costs and harvests (by farmers or by cooperative staff on their behalf), calculates break-even only when the data qualify, compares closed seasons with disclosure controls, and emails an opted-in farmer when a reference price crosses that farmer's target. It gives no selling, storage, fertiliser or irrigation advice.
 
-### The Solution
-The platform uses AWS IoT Core to ingest MQTT data, AWS Lambda and API Gateway for processing, Amazon S3 for storage (including a data lake), and AWS Glue Crawlers and ETL jobs to extract, transform, and load data from the S3 data lake to another S3 bucket for analysis. AWS Amplify with Next.js provides the web interface, and Amazon Cognito ensures secure access. Similar to Thingsboard and CoreIoT, users can register new devices and manage connections, though this platform operates on a smaller scale and is designed for private use. Key features include real-time dashboards, trend analysis, and low operational costs.
+## Data and calculation rules
 
-### Benefits and Return on Investment
-The solution establishes a foundational resource for lab members to develop a larger IoT platform, serving as a study resource, and provides a data foundation for AI enthusiasts for model training or analysis. It reduces manual reporting for each station via a centralized platform, simplifying management and maintenance, and improves data reliability. Monthly costs are $0.66 USD per the AWS Pricing Calculator, with a 12-month total of $7.92 USD. All IoT equipment costs are covered by the existing weather station setup, eliminating additional development expenses. The break-even period of 6-12 months is achieved through significant time savings from reduced manual work.
+- One record per member and crop season, with productive area and expected full-season green yield.
+- Six cost categories: fertiliser, irrigation, pesticide, labour, transport/post-harvest, and finance/other. Family labour is valued at one cooperative-set daily rate as a non-cash cost. Both full and cash break-even are reported.
+- Each category is `UNKNOWN`, `IN_PROGRESS`, `COMPLETE` or `NOT_APPLICABLE`. A missing event never means zero cost.
+- An open-season projection equals incurred plus confirmed remaining cost, divided by **expected full-season** yield. It requires no unknown category and no missing or stale estimate. Any later change in a category invalidates its estimate, which prevents double counting.
+- Final break-even requires a closed season: every category complete or not applicable, and actual green yield above zero.
+- Fresh and dried cherry require an explicit conversion ratio and its source. Demo ratios are rejected in the live stack.
+- Reference price minus break-even is computed at read time and is not presented as realised profit. A price change does not change break-even.
 
-### 3. Solution Architecture
-The platform employs a serverless AWS architecture to manage data from 5 Raspberry Pi-based stations, scalable to 15. Data is ingested via AWS IoT Core, stored in an S3 data lake, and processed by AWS Glue Crawlers and ETL jobs to transform and load it into another S3 bucket for analysis. Lambda and API Gateway handle additional processing, while Amplify with Next.js hosts the dashboard, secured by Cognito. The architecture is detailed below:
+## Benchmarking
 
-![IoT Weather Station Architecture](/images/2-Proposal/edge_architecture.jpeg)
+Only closed seasons are compared, within the same cooperative, region and season. Farmers see value ranges only: nothing below 10 farms, the median range for 10 to 19, and p25, p50 and p75 ranges from 20. A cooperative administrator publishes one fixed snapshot per group and season. These controls reduce but **do not guarantee** protection against identification. With linear interpolation, for example, the median of 11 values is one farm's exact value. Tree age, density and intercropping are not yet controlled for, and lower cost is not described as better farming.
 
-![IoT Weather Platform Architecture](/images/2-Proposal/platform_architecture.jpeg)
+## Architecture
 
-### AWS Services Used
-- **AWS IoT Core**: Ingests MQTT data from 5 stations, scalable to 15.
-- **AWS Lambda**: Processes data and triggers Glue jobs (two functions).
-- **Amazon API Gateway**: Facilitates web app communication.
-- **Amazon S3**: Stores raw data in a data lake and processed outputs (two buckets).
-- **AWS Glue**: Crawlers catalog data, and ETL jobs transform and load it.
-- **AWS Amplify**: Hosts the Next.js web interface.
-- **Amazon Cognito**: Secures access for lab users.
+![AWS Architecture overview for AgriPulse v3.2](/images/2-Proposal/AgriPulse_v3.2_AWS_Architecture.png)
 
-### Component Design
-- **Edge Devices**: Raspberry Pi collects and filters sensor data, sending it to IoT Core.
-- **Data Ingestion**: AWS IoT Core receives MQTT messages from the edge devices.
-- **Data Storage**: Raw data is stored in an S3 data lake; processed data is stored in another S3 bucket.
-- **Data Processing**: AWS Glue Crawlers catalog the data, and ETL jobs transform it for analysis.
-- **Web Interface**: AWS Amplify hosts a Next.js app for real-time dashboards and analytics.
-- **User Management**: Amazon Cognito manages user access, allowing up to 5 active accounts.
+[Editable draw.io diagram](/images/2-Proposal/AgriPulse_v3.2_AWS_Architecture.drawio)
 
-### 4. Technical Implementation
-**Implementation Phases**
-This project has two parts—setting up weather edge stations and building the weather platform—each following 4 phases:
-- Build Theory and Draw Architecture: Research Raspberry Pi setup with ESP32 sensors and design the AWS serverless architecture (1 month pre-internship)
-- Calculate Price and Check Practicality: Use AWS Pricing Calculator to estimate costs and adjust if needed (Month 1).
-- Fix Architecture for Cost or Solution Fit: Tweak the design (e.g., optimize Lambda with Next.js) to stay cost-effective and usable (Month 2).
-- Develop, Test, and Deploy: Code the Raspberry Pi setup, AWS services with CDK/SDK, and Next.js app, then test and release to production (Months 2-3).
+The reference diagram uses a global delivery area and one regional AWS boundary, with separate flows for seasonal costs, benchmarking, price alerts, and display-only weather. The two DynamoDB Streams use different source tables. The PRICE and WEATHER nodes represent different keys in the same SignalSnapshots table.
+- **Cost ledger and break-even.** The Ledger API writes FarmEvents and increments the CropSeasons version in one transaction. The CropSeasons stream triggers EconomicsEngine, which refreshes FarmInsights.
+- **Benchmark.** A cooperative administrator invokes BenchmarkEngine through the publish API. It reads eligible closed seasons with FINAL insights and writes a fixed snapshot to CoopBenchmarks.
+- **Price crossing.** IngestPrices writes PriceSeries and the PRICE snapshot. The SignalSnapshots stream triggers AlertEvaluator, which publishes PriceTargetCrossed. Dispatcher persists DeliveryLogs and queues a message for Notifier, which rechecks consent before calling Amazon SES.
+- **Weather.** EventBridge Scheduler runs IngestWeather four times per day. The function stores a WEATHER snapshot in DynamoDB and archives data in private Amazon S3.
+- **Recovery.** Stream mappings, target delivery failures, and asynchronous Lambda failures use the standard Ops DLQ. The mail queue uses a FIFO DLQ. CloudWatch alarms notify operators through Amazon SNS.
 
-**Technical Requirements**
-- Weather Edge Station: Sensors (temperature, humidity, rainfall, wind speed), a microcontroller (ESP32), and a Raspberry Pi as the edge device. Raspberry Pi runs Raspbian, handles Docker for filtering, and sends 1 MB/day per station via MQTT over Wi-Fi.
-- Weather Platform: Practical knowledge of AWS Amplify (hosting Next.js), Lambda (minimal use due to Next.js), AWS Glue (ETL), S3 (two buckets), IoT Core (gateway and rules), and Cognito (5 users). Use AWS CDK/SDK to code interactions (e.g., IoT Core rules to S3). Next.js reduces Lambda workload for the fullstack web app.
 
-### 5. Timeline & Milestones
-**Project Timeline**
-- Pre-Internship (Month 0): 1 month for planning and old station review.
-- Internship (Months 1-3): 3 months.
-    - Month 1: Study AWS and upgrade hardware.
-    - Month 2: Design and adjust architecture.
-    - Month 3: Implement, test, and launch.
-- Post-Launch: Up to 1 year for research.
+CloudFront with a private S3 origin serves the web application. Cognito (code flow with PKCE) and an API Gateway HTTP API secure the Lambda APIs. Member profiles are separate from login accounts and are linked through single-use invitation codes. Cooperative and member identity are resolved server-side, and cross-cooperative access is rejected.
 
-### 6. Budget Estimation
-You can find the budget estimation on the [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=621f38b12a1ef026842ba2ddfe46ff936ed4ab01).  
-Or you can download the [Budget Estimation File](../attachments/budget_estimation.pdf).
+Every input change increments a season version in the same DynamoDB transaction. A stream on that table triggers an idempotent full recomputation. Reopening a closed season is blocked (`409`) once a benchmark snapshot for that group and season is published. A second stream on cooperative-scoped `SignalSnapshots` (`PRICE#<coopId>#<seriesId>`) drives alert evaluation, which checks `LIVE` non-correction updates and publishes `PriceTargetCrossed` to EventBridge, followed by a dispatcher, a single-group SQS FIFO queue, and a paced SES sender. Only a new, fresh live observation crossing the target from below raises an alert; backfills and corrections never do. A repeatedly failing message can delay the queue for about 12–15 minutes. Ambiguous sends are marked `UNKNOWN` and are not resent automatically, so exactly-once delivery is not claimed. SQS stream-failure records hold metadata only, so recovery recomputes from the source tables or replays from stored price history. Observability uses structured logs, five alarms, SNS and two dead-letter queues. Infrastructure is defined with AWS SAM.
 
-### Infrastructure Costs
-- AWS Services:
-    - AWS Lambda: $0.00/month (1,000 requests, 512 MB storage).
-    - S3 Standard: $0.15/month (6 GB, 2,100 requests, 1 GB scanned).
-    - Data Transfer: $0.02/month (1 GB inbound, 1 GB outbound).
-    - AWS Amplify: $0.35/month (256 MB, 500 ms requests).
-    - Amazon API Gateway: $0.01/month (2,000 requests).
-    - AWS Glue ETL Jobs: $0.02/month (2 DPUs).
-    - AWS Glue Crawlers: $0.07/month (1 crawler).
-    - MQTT (IoT Core): $0.08/month (5 devices, 45,000 messages).
+Prices are imported by cooperative staff with source provenance. The 60-day mean plus or minus one sample standard deviation is descriptive only. Open-Meteo weather is display-only, attributed, and used under its non-commercial terms for this academic lab.
 
-Total: $0.7/month, $8.40/12 months
+## Privacy, EUDR and cost
 
-- Hardware: $265 one-time (Raspberry Pi 5 and sensors).
+The lab uses synthetic farm data and consenting test inboxes. Real farmer data would first require a legal review under Vietnam's Personal Data Protection Law (No. 91/2025/QH15, effective 1 January 2026). Plots above 4 ha require a polygon; plots of 4 ha or less may use a point, and coordinates require at least six decimal digits under Article 2(28) of Regulation (EU) 2023/1115. `geolocationValid` is not EUDR compliance. Application dates are 30 December 2026 for large and medium operators and 30 June 2027 for qualifying micro and small operators and natural persons.
 
-### 7. Risk Assessment
-#### Risk Matrix
-- Network Outages: Medium impact, medium probability.
-- Sensor Failures: High impact, low probability.
-- Cost Overruns: Medium impact, low probability.
+No monthly or per-farm cost is claimed before the AWS Pricing Calculator estimate is produced for 100 and 300 farms. The v2 estimate is historical. Use a separate Calculator export for the v3.2 workload. SES sandbox limits (200 messages per 24 hours, one per second, verified recipients or the mailbox simulator) restrict the lab; sending to real farmers requires production access.
 
-#### Mitigation Strategies
-- Network: Local storage on Raspberry Pi with Docker.
-- Sensors: Regular checks and spares.
-- Cost: AWS budget alerts and optimization.
+## Validation and deliverables
 
-#### Contingency Plans
-- Revert to manual methods if AWS fails.
-- Use CloudFormation for cost-related rollbacks.
-
-### 8. Expected Outcomes
-#### Technical Improvements: 
-Real-time data and analytics replace manual processes.  
-Scalable to 10-15 stations.
-#### Long-term Value
-1-year data foundation for AI research.  
-Reusable for future projects.
+Acceptance covers the worked break-even example, completeness and stale-estimate rules, benchmark thresholds, price-crossing behaviour, tenant isolation, invitation misuse, geometry and six-decimal boundaries, failure recovery, latency (`p95 <= 1s` with no 5xx over 100 requests per measured API: public signals, season insights, and event creation), clean redeployment and clean-up. Sixty synthetic farms verify technical behaviour only; they are not evidence of adoption, savings or return on investment. Cooperative-assisted entry, the cooperative model and the value of benchmarking remain hypotheses for field validation. Deliverables are the repository, a bilingual Hugo workshop, a student-drawn AWS diagram, the calculator export, test and clean-up evidence, slides and a 5–6 minute demo.

@@ -5,27 +5,27 @@ weight: 5
 chapter: false
 pre: " <b> 5. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy verbatim** for your report, including this warning.
-{{% /notice %}}
 
-# Secure Hybrid Access to S3 using VPC Endpoints
+# Building AgriPulse – a Serverless Agricultural Briefing Platform on AWS
 
 #### Overview
 
-**AWS PrivateLink** provides private connectivity to AWS services from VPCs and your on-premises networks, without exposing your traffic to the Public Internet.
+Robusta coffee growers in Vietnam's Central Highlands often check provincial purchase prices and weather updates across disconnected sources, without unified indicators such as 7/14-day water balance (ET₀ minus precipitation), contiguous dry weather windows for spraying or drying, or forecast reliability verification before acting on cultivation advice.
 
-In this lab, you will learn how to create, configure, and test VPC endpoints that enable your workloads to reach AWS services without traversing the Public Internet.
+**AgriPulse** is a **serverless** agricultural briefing platform deployed on AWS in the **Asia Pacific (Singapore – `ap-southeast-1`)** region, covering 5 weather stations across the Central Highlands (**Buôn Ma Thuột**, **Buôn Hồ**, **Gia Nghĩa**, **Di Linh**, **Pleiku**) in 4 provinces (**Đắk Lắk**, **Đắk Nông**, **Lâm Đồng**, **Gia Lai**). In this workshop, you will build, integrate, and operate all 4 modules developed by our 4-member team:
 
-You will create two types of endpoints to access Amazon S3: a Gateway VPC endpoint, and an Interface VPC endpoint. These two types of VPC endpoints offer different benefits depending on if you are accessing Amazon S3 from the cloud or your on-premises location
-+ **Gateway** - Create a gateway endpoint to send traffic to Amazon S3 or DynamoDB using private IP addresses.You route traffic from your VPC to the gateway endpoint using route tables.
-+ **Interface** - Create an interface endpoint to send traffic to endpoint services that use a Network Load Balancer to distribute traffic. Traffic destined for the endpoint service is resolved using DNS.
++ **Data Collection & Storage (TV1 – DataCollector):** Uses **Amazon EventBridge Scheduler** to trigger **AWS Lambda** for collecting weather data (Open-Meteo Current, Forecast, Historical ERA5, Verification) and domestic Robusta coffee prices (Chocaphe.vn or fallback CSV), validating and storing records in **Amazon DynamoDB** (`SourceData`) with **DynamoDB Streams** enabled.
++ **Analytics & Briefing Generation (TV2 – AnalysisEngine):** Processes DynamoDB Streams and scheduled ticks via **AWS Lambda** to compute price metrics (SMA 7/30), dry weather windows, 7/14-day water balance, 24/48/72h forecast verification metrics, and rule-based advice gated by a `Reliability Gate`, persisting results to `RegionalInsights` with a **Transactional Outbox** dispatching events to **Amazon SQS**.
++ **Public Web & API (TV3 – BackendApi & Frontend):** Exposes read-only endpoints via **Amazon API Gateway (HTTP API)** and **AWS Lambda**, serving a React/Vite single-page application hosted in a private **Amazon S3** bucket behind **Amazon CloudFront** with **Origin Access Control (OAC)**.
++ **Email Notification & Operations (TV4 – NotificationWorker):** Consumes **Amazon SQS** messages (with a **Dead-Letter Queue**), enforces idempotency and rate limits in DynamoDB (`Notifications`), re-validates price/freshness rules before sending emails via **Amazon SES**, and monitors the platform using **Amazon CloudWatch**, **Amazon SNS**, and **AWS Budgets**.
 
 #### Content
 
-1. [Workshop overview](5.1-Workshop-overview)
-2. [Prerequiste](5.2-Prerequiste/)
-3. [Access S3 from VPC](5.3-S3-vpc/)
-4. [Access S3 from On-premises](5.4-S3-onprem/)
-5. [VPC Endpoint Policies (Bonus)](5.5-Policy/)
-6. [Clean up](5.6-Cleanup/)
+1. [Workshop Overview](5.1-Workshop-overview/)
+2. [Prerequisites](5.2-Prerequisite/)
+3. [Data Collection and Storage (TV1)](5.3-Data-collection/)
+4. [Analytics and Briefing Engine (TV2)](5.4-Analytics/)
+5. [Web and Backend API (TV3)](5.5-Web-API/)
+6. [Email Notifications and Operations (TV4)](5.6-Notification/)
+7. [Monitoring, Cost Management, and End-to-End Testing (Bonus)](5.7-Monitoring/)
+8. [Clean up](5.8-Cleanup/)
