@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 5. </b> "
 ---
 
-# Xây dựng AgriPulse – hệ thống bản tin nông nghiệp serverless trên AWS
+# AgriPulse - Hệ thống theo dõi giá cà phê, phân tích thời tiết và hỗ trợ canh tác Robusta trên nền tảng AWS
 
 #### Tổng quan
 

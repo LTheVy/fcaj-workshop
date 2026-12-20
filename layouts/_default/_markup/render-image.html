@@ -1,0 +1,5 @@
+{{- $src := .Destination -}}
+{{- if strings.HasPrefix $src "/images/" -}}
+  {{- $src = strings.TrimPrefix "/" $src | relURL -}}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }}>
