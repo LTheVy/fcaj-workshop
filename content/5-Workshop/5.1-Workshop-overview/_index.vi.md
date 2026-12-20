@@ -1,65 +1,68 @@
 ---
-title : "Giới thiệu"
-date : 2024-01-01
-weight : 1
-chapter : false
-pre : " <b> 5.1. </b> "
+title: "Giới thiệu Workshop"
+date: 2026-12-19
+weight: 1
+chapter: false
+pre: " <b> 5.1. </b> "
 ---
 
-#### Bài toán và mục tiêu hệ thống
+### 5.1.1. Tổng quan dự án
 
-Tại Tây Nguyên, quyết định thu hoạch, phơi sấy, phun thuốc hoặc tưới bổ sung cho cây cà phê Robusta phụ thuộc đồng thời vào diễn biến thời tiết ngắn hạn, cân bằng ẩm dài ngày và biến động giá thu mua. Tuy nhiên, dữ liệu thời tiết miễn phí có độ trễ hoặc sai số theo mùa, còn giá thu mua lại phân tán theo từng tỉnh.
+AgriPulse là hệ thống theo dõi giá cà phê, phân tích thời tiết và hỗ trợ canh tác Robusta trên nền tảng AWS, hướng đến người trồng cà phê tại khu vực Tây Nguyên.
 
-**AgriPulse** giải quyết bài toán này bằng kiến trúc **event-driven serverless** hoàn toàn trên AWS:
+Hệ thống được thiết kế theo kiến trúc Serverless hướng sự kiện (Event-Driven Architecture), kết hợp quy trình thu thập, lưu trữ, phân tích và cung cấp dữ liệu thông qua ứng dụng web và hệ thống thông báo tự động.
 
-+ Tự động thu thập, chuẩn hóa và kiểm tra chất lượng dữ liệu đầu vào; không ghi đè dữ liệu mới bằng dữ liệu cũ và không tự nội suy khi thiếu phiên giá.
-+ Chỉ hiển thị khuyến nghị canh tác khi dữ liệu vượt qua các ngưỡng kiểm tra độ mới (`FRESH`, `STALE`, `UNAVAILABLE`, `CONFLICT`) tại `Reliability Gate`.
-+ Tách biệt hoàn toàn giữa môi trường phát triển cô lập (**DEV**) dùng fixture và môi trường tích hợp liên phân hệ (**INT**) dùng dữ liệu thực.
+Workshop này hướng dẫn cách triển khai, tích hợp, kiểm thử và vận hành các thành phần của AgriPulse trên AWS.
 
-#### Kiến trúc tổng thể trên AWS
+![Giao diện tổng quan AgriPulse Dashboard](/images/5-Workshop/5.5-Web-API/agripulse-web-ui.png "Giao diện tổng quan AgriPulse Dashboard")
 
-Toàn bộ hệ thống được triển khai bằng **AWS SAM (Serverless Application Model)** tại Region `ap-southeast-1` (Singapore):
+### 5.1.2. Bài toán cần giải quyết
 
-![AgriPulse AWS Architecture](/images/architecture/AgriPulse.png)
+Thông tin về giá cà phê, dự báo thời tiết và hướng dẫn canh tác hiện được cung cấp từ nhiều nguồn khác nhau. Người trồng cà phê cần chủ động thu thập, đối chiếu và lựa chọn thông tin phù hợp với khu vực sản xuất.
 
-#### Luồng dữ liệu đầu – cuối (End-to-End Flow)
+Bên cạnh đó, dữ liệu có thể bị gián đoạn, thiếu hoặc không được cập nhật kịp thời, ảnh hưởng đến độ tin cậy của các kết quả phân tích.
 
-1. **Thu thập (Ingestion):** `EventBridge Scheduler` kích hoạt `DataCollector` Lambda theo lịch (30 phút cho thời tiết hiện tại, 3 giờ cho dự báo, 4 lần/ngày cho giá nếu bật, 1 lần/ngày cho dữ liệu lịch sử ERA5 và đối chiếu dự báo). Dữ liệu chuẩn hóa được ghi vào bảng DynamoDB `SourceData`.
-2. **Phân tích (Stream & Tick):** `DynamoDB Streams` (`NEW_IMAGE`) từ `SourceData` và `Configuration` kích hoạt `AnalysisEngine` Lambda (có `FilterCriteria` bỏ qua bản ghi `HEALTH` và `SNAPSHOT#`). Engine tính toán các chỉ số, cập nhật bản ghi `BRIEFING#LATEST` trong bảng `RegionalInsights` và tạo sự kiện Outbox (`DIGEST`, `CORRECTION`, `PRICE_CHANGE`) đẩy vào `NotificationQueue` (SQS).
-3. **Hiển thị (Web & API):** Người dùng truy cập `CloudFront` (HTTPS) để tải React SPA từ `S3` bucket riêng tư thông qua OAC. Trình duyệt gọi `API Gateway HTTP API` → `BackendApi` Lambda để đọc `Configuration` và `RegionalInsights` (với header `Cache-Control: no-store`).
-4. **Thông báo (Async Worker):** `NotificationWorker` Lambda nhận từng message từ SQS (`BatchSize: 1`, `MaximumConcurrency: 2`), đối chiếu thuê bao trong bảng `Notifications`, xác minh lại nguồn giá/độ mới thời tiết trong `SourceData` và `RegionalInsights`, ghi nhận trạng thái chống gửi trùng (`EVENT#/DELIVERY#`) rồi gửi email qua `Amazon SES`. Các sự kiện lỗi vượt quá 5 lần thử sẽ chuyển sang `NotificationDLQ` để điều tra và redrive.
+AgriPulse hướng đến giải quyết các vấn đề sau:
 
-#### Phân công 4 thành viên trong nhóm
+* Tập trung dữ liệu giá cà phê và thời tiết theo khu vực.
+* Tự động hóa quá trình thu thập và xử lý dữ liệu.
+* Cung cấp thông tin phân tích và hướng dẫn canh tác dựa trên quy tắc.
+* Kiểm soát độ mới của dữ liệu và phát hiện các sự cố trong quá trình xử lý.
+* Cung cấp thông tin thông qua ứng dụng web và thông báo tự động.
 
-| Thành viên | Phụ trách | Phân hệ & Thư mục | Nhánh Git | Dịch vụ AWS chính |
-|---|---|---|---|---|
-| **TV1** – Triệu Phúc Hiếu | Thu thập & Lưu trữ dữ liệu | `data-collection/` | `feature/tv1-data-collection` | EventBridge Scheduler, Lambda, DynamoDB (`SourceData` + Stream), SQS DLQ, CloudWatch |
-| **TV2** – `NguyenKhacd` | Phân tích & Outbox | `analytics/` | `feature/tv2-analytics` | DynamoDB Streams, Lambda (`AnalysisEngine`), DynamoDB (`Configuration`, `RegionalInsights` + GSI), EventBridge Scheduler, SQS DLQ |
-| **TV3** – Lục Thế Vỹ | Web & Backend API | `web-api/` | `feature/tv3-web-api` | API Gateway HTTP API, Lambda (`BackendApi`), S3 Private, CloudFront (OAC), React/Vite |
-| **TV4** – Phạm Võ Nhất Kha | Thông báo & Vận hành | `notification/` | `codex/tv4-notification` | SQS + DLQ, Lambda (`NotificationWorker`), DynamoDB (`Notifications`), Amazon SES, SNS, CloudWatch, AWS Budgets |
+### 5.1.3. Mục tiêu và phạm vi
 
-#### Danh mục khu vực triển khai
+Workshop tập trung xây dựng hệ thống xử lý dữ liệu trên AWS với các mục tiêu:
 
-| `weatherRegionId` | Khu vực thời tiết | `marketRegionId` | Tỉnh thị trường giá | Tọa độ |
-|---|---|---|---|---|
-| `dl-bmt` | Buôn Ma Thuột | `dak-lak` | Đắk Lắk | 12.67, 108.04 |
-| `dl-bh` | Buôn Hồ | `dak-lak` | Đắk Lắk | 12.92, 108.27 |
-| `dn-gn` | Gia Nghĩa | `dak-nong` | Đắk Nông | 12.00, 107.69 |
-| `ld-dl` | Di Linh | `lam-dong` | Lâm Đồng | 11.58, 108.08 |
-| `gl-pl` | Pleiku | `gia-lai` | Gia Lai | 13.98, 108.00 |
+* Triển khai kiến trúc Serverless hướng sự kiện.
+* Tự động thu thập, chuẩn hóa và lưu trữ dữ liệu.
+* Phân tích dữ liệu giá cà phê và điều kiện thời tiết.
+* Xây dựng API và ứng dụng web cung cấp kết quả phân tích.
+* Tích hợp cơ chế thông báo, giám sát và xử lý lỗi.
+* Kiểm soát chi phí vận hành và hỗ trợ triển khai lại bằng Infrastructure as Code (IaC).
 
-#### Các môi trường và thứ tự triển khai tích hợp (INT)
+Phạm vi hệ thống giới hạn ở việc hỗ trợ theo dõi thị trường và tham khảo điều kiện canh tác theo khu vực. AgriPulse không thực hiện dự báo giá bằng học máy, chẩn đoán sâu bệnh hoặc thay thế đánh giá chuyên môn tại vườn.
 
-Mỗi phân hệ đều có hai chế độ cấu hình trong template SAM: **DEV** (cô lập, dùng bảng/hàng đợi giả lập hoặc fixture riêng để mỗi thành viên kiểm thử độc lập) và **INT** (tích hợp chéo giữa 4 phân hệ).
+### 5.1.4. Giải pháp đề xuất và chức năng chính
 
-| Thứ tự | Stack INT | Thành viên | Đầu ra bàn giao cho bước sau |
-|---|---|---|---|
-| **Bước 1** | `agripulse-int-data` | TV1 | `SourceTableName`, `SourceTableArn`, `SourceStreamArn` |
-| **Bước 2** | `agripulse-int-notification` (`Phase=base`) | TV4 | `QueueUrl`, `QueueArn`, `NotificationsName` |
-| **Bước 3** | `agripulse-int-analytics` | TV2 | `ConfigurationTableName/Arn`, `RegionalInsightsTableName/Arn` |
-| **Bước 4** | `agripulse-int-application` | TV3 | `ApiUrl`, `WebUrl`, `BucketName`, `DistributionId` |
-| **Bước 5** | `agripulse-int-notification` (`Phase=worker`) | TV4 | `WorkerName`, bật polling/chế độ gửi có kiểm soát |
+AgriPulse tổ chức quy trình xử lý thành bốn phân hệ:
 
-{{% notice info %}}
-Thứ tự **TV1 → TV4 (base) → TV2 → TV3 → TV4 (worker)** giải quyết triệt để phụ thuộc vòng: TV2 cần `SourceStreamArn` của TV1 và `QueueArn/QueueUrl` của TV4 ngay khi tạo stack, trong khi TV4 chỉ gắn `NotificationWorker` đọc bảng của TV1 và TV2 ở giai đoạn `Phase=worker`.
-{{% /notice %}}
+| Phân hệ | Chức năng chính |
+| --- | --- |
+| Data Collection & Storage | Thu thập, chuẩn hóa và lưu trữ dữ liệu giá cà phê, thời tiết. |
+| Analytics | Phân tích biến động giá, điều kiện thời tiết và hướng dẫn canh tác. |
+| Web & API | Cung cấp API và giao diện trực quan hóa thông tin theo khu vực. |
+| Notification | Xử lý bản tin và cảnh báo theo cấu hình. |
+
+Các phân hệ tương tác thông qua dịch vụ AWS, hướng đến giảm sự phụ thuộc trực tiếp giữa các thành phần, tự động hóa quy trình xử lý và hỗ trợ giám sát hoạt động của hệ thống.
+
+### 5.1.5. Kết quả học tập
+
+Sau khi hoàn thành Workshop, người thực hành có thể:
+
+* Hiểu cách thiết kế kiến trúc Serverless hướng sự kiện trên AWS.
+* Triển khai hạ tầng bằng AWS SAM và AWS CloudFormation.
+* Xây dựng quy trình xử lý dữ liệu tự động.
+* Tích hợp các dịch vụ AWS phục vụ lưu trữ, phân tích và cung cấp dữ liệu.
+* Áp dụng các cơ chế bảo mật, giám sát và phục hồi lỗi.
+* Kiểm thử hệ thống, dự toán chi phí và dọn dẹp tài nguyên AWS.

@@ -1,12 +1,12 @@
 ---
 title: "Proposal"
-date: 2026-12-20
+date: 2026-12-19
 weight: 2
 chapter: false
 pre: " <b> 2. </b> "
 ---
 
-## AgriPulse - A Serverless Platform for Robusta Coffee Market Monitoring, Agro-weather Analytics and Cultivation Advisory on AWS
+# AgriPulse - A Serverless Platform for Robusta Coffee Market Monitoring, Agro-weather Analytics and Cultivation Advisory on AWS
 
 * Program: First Cloud AI Journey
 * Team size: 4 members
@@ -18,7 +18,7 @@ pre: " <b> 2. </b> "
 
 ### 1. Background and Motivation
 
-#### 1.1. Executive Overview
+#### 1.1. Project Overview
 
 Robusta coffee growers in Vietnam's Central Highlands need market prices, weather updates, and cultivation information. These data are distributed across several sources, making regular collection and comparison inconvenient.
 
@@ -70,12 +70,12 @@ Four SAM stacks separate operational responsibilities and integrate through data
 
 | Subsystem | SAM template | Main responsibilities |
 | --- | --- | --- |
-| Data Collection & Storage | data-collection/template.yaml | Scheduled Lambda acquisition, normalization, and DynamoDB SourceData storage. |
+| Data Collection & Storage | data-collection/template.yaml | Scheduled Lambda data collection, normalization, and DynamoDB SourceData storage. |
 | Analytics | analytics/template.yaml | DynamoDB Streams and scheduled Lambda analysis, Configuration and RegionalInsights storage, notification requests to SQS. |
 | Web & API | web-api/infrastructure/template.yaml | HTTP API, read Lambda, and static frontend via S3 and CloudFront. |
 | Notification | notification/template.yaml | SQS, DLQ, notification Lambda, Notifications table, and Amazon SES. |
 
-Source data to dashboard: price and weather sources -> scheduled collector Lambda -> DynamoDB SourceData -> Streams and Analytics Lambda -> RegionalInsights. The user loads the frontend via CloudFront and S3. The frontend calls the HTTP API, whose Lambda reads authorized DynamoDB data and returns precomputed results, avoiding repeating the full analysis on each page request.
+Source data to dashboard: price and weather sources -> scheduled collector Lambda -> DynamoDB SourceData -> Streams and Analytics Lambda -> RegionalInsights. The user loads the frontend via CloudFront and S3. The frontend calls the HTTP API, whose Lambda reads authorized DynamoDB data and returns results prepared in advance, avoiding repeating the full analysis on each page request.
 
 Eligible event to email: Analytics identifies an eligible notification event and records the result and processing state under the outbox design -> SQS Notification Queue -> Notification Lambda checks recipient eligibility, state, version, and duplicates -> Amazon SES. Retry, DLQ, and recovery mechanisms improve reliability and limit duplicate sends.
 
@@ -83,7 +83,7 @@ Eligible event to email: Analytics identifies an eligible notification event and
 
 #### 2.2. AWS Service Selection
 
-| AWS Service | Rationale |
+| AWS Service | Reason |
 | --- | --- |
 | AWS Lambda | Event-driven and scheduled compute without continuous server maintenance. |
 | Amazon EventBridge Scheduler | Periodic data collection, analytics, and briefing execution. |
@@ -100,7 +100,7 @@ Eligible event to email: Analytics identifies an eligible notification event and
 The architecture intentionally avoids the following services because they do not fit the system's workload and actual scope:
 
 * Amazon EC2: Collection runs on schedules and analytics runs on events with light traffic, so pay-per-execution AWS Lambda avoids paying for idle always-on servers and OS maintenance.
-* Amazon RDS: Coffee prices, weather records, configurations, and precomputed insights are queried by PK/SK keys and tied directly to DynamoDB Streams, making DynamoDB On-demand a better fit without fixed relational database instance costs.
+* Amazon RDS: Coffee prices, weather records, configurations, and insights prepared in advance are queried by PK/SK keys and tied directly to DynamoDB Streams, making DynamoDB On-demand a better fit without fixed relational database instance costs.
 * Dedicated VPC and NAT Gateway: Lambda functions only call public HTTPS data APIs and managed AWS services via IAM without accessing private network resources, avoiding hourly NAT Gateway charges.
 * Amazon Bedrock: Cultivation advice is generated deterministically by a Rule Engine using weather thresholds and reviewed agronomic rules, keeping outputs predictable without model inference costs.
 * AWS IoT: Weather data is gathered from public regional APIs at pilot scale rather than from physical field sensors.
@@ -116,16 +116,16 @@ AWS SAM defines separate stacks for the four subsystems. Members develop in para
 | Access | Least-privilege IAM, no hard-coded credentials, and no sensitive log content. |
 | Infrastructure and data | HTTPS, private S3 with OAC, and service-level encryption at rest. |
 | Reliability | Bounded retries, idempotency, outbox and DLQ controls, plus checks for stale data, duplicate messages, and source failures. |
-| Observability | CloudWatch Logs, Metrics, and Alarms for the pipeline and queues. |
-| Performance and cost | Precomputed results, event-driven Lambda, usage monitoring, right-sizing, and cleanup. |
+| Monitoring | CloudWatch Logs, Metrics, and Alarms for the pipeline and queues. |
+| Performance and cost | Results prepared in advance, event-driven Lambda, usage monitoring, right-sizing, and cleanup. |
 
 These choices address Operational Excellence, Security, Reliability, Performance Efficiency, and Cost Optimization.
 
-### 3. Activities and Deliverables
+### 3. Activities and Outputs
 
 #### 3.1. Four-Week Plan
 
-| Phase | Main Activities | Expected Deliverables |
+| Phase | Main Activities | Expected Outputs |
 | --- | --- | --- |
 | Week 1 - Discovery and design | Review sources, requirements, and workflows, agree on Data Contract, architecture, IAM, roles, and fixtures. | Proposal, preliminary diagram, contract, and project plan. |
 | Week 2 - Development and DEV | Build four subsystems in parallel, create SAM templates, deploy independently, test, and share integration parameters. | Four DEV subsystems, sample data, and integration instructions. |
@@ -149,32 +149,32 @@ These choices address Operational Excellence, Security, Reliability, Performance
 
 ### 4. AWS Cost Breakdown
 
-The monthly INT workload is a 30-day Singapore scenario with assumed traffic of 50,000 HTTP requests and 1,000 emails per month.
+The monthly INT workload covers a 30-day period in the Asia Pacific Singapore region with assumed traffic of 50,000 HTTP requests and 1,000 email recipients per month. The table below matches the AWS Pricing Calculator estimate dated December 20, 2026, before discounts and Free Tier credits.
 
-| Item | Assumed Monthly Usage | Reference Estimate in USD |
-| --- | --- | --- |
-| EventBridge Scheduler | 4,770 invocations | 0 if free allowance remains |
-| Lambda Data Collection | 1,860 requests, 4,650 GB-s | 0.0779 |
-| Lambda Analytics | 12,390 requests, 18,585 GB-s | 0.3122 |
-| Lambda Web & API | 50,000 requests, 1,875 GB-s | 0.0413 |
-| Lambda Notification | 1,500 requests, 375 GB-s | 0.0066 |
-| HTTP API | 50,000 requests | 0.0625 |
-| SES Essentials | 1,000 emails | 0.1600 |
-| DynamoDB and Streams | Read/write units, storage, and billable stream reads | To be measured |
-| SQS and DLQ | Requests, polling, and retries | To be measured |
-| S3 and CloudFront | Storage, requests, and transfer | To be measured |
-| CloudWatch and SNS | Log ingestion, retention, alarms, metrics, and notifications | To be measured |
-| DEV and other items | Separate DEV usage and account charges | To be measured |
+| Item | Assumed Monthly Usage | Estimated Cost USD/month |
+| --- | --- | ---: |
+| Amazon CloudWatch | 15 standard alarms at $1.50, 20 custom metrics at $6.00, 1 GB log ingestion at $0.70, 0.5 GB-Mo log storage at $0.015 | 8.2150 |
+| Amazon CloudFront | 100,000 HTTPS requests at $0.12, 5 GB outbound data transfer at $0.60 | 0.7200 |
+| AWS Lambda | 65,750 requests at $0.0132, 25,478.125 GB-s compute at $0.4246 | 0.4378 |
+| Amazon DynamoDB | 1.2M read units at $0.171, 0.2M write units at $0.142, 1 GB-Mo storage at $0.00 | 0.3130 |
+| Amazon SQS | 300,000 requests including polling, retry, and DLQ | 0.1200 |
+| Amazon SES | 1,000 email recipients | 0.1000 |
+| Amazon API Gateway | 50,000 HTTP API requests | 0.0625 |
+| Amazon S3 | 1 GB-Mo Standard at $0.025, 1,000 PUT at $0.005, 10,000 GET at $0.004 | 0.0340 |
+| Amazon EventBridge Scheduler | 4,770 scheduled invocations | 0.0000 |
+| Amazon SNS | 100 publishes and 100 email notifications | 0.0000 |
+| Total estimated cost before discounts | 20 usage lines, $10.0023 exact | 10.00 |
+| Historical cost in Calculator export | Historical usage shown in Calculator export, not verified billing | 0.00 |
 
-Schedule baseline: current weather 1,440, forecast 240, price 120, history and verification 60, analytics tick 2,880, and daily digest 30, along with stream-triggered analytics invocations.
+Schedule baseline includes 1,440 current weather runs, 240 forecast runs, 120 price runs, 60 history and verification runs, 2,880 analytics ticks, and 30 daily digests, totaling 4,770 scheduled invocations, plus 9,480 assumed stream-triggered analytics invocations.
 
-Total Lambda workload is 65,750 requests and 25,485 GB-s. Using Singapore reference rates for x86 Lambda, HTTP API, and Amazon SES Essentials, the partial estimate is roughly 0.66 USD per month before Lambda and API free allowances, excluding unmeasured items, data transfer, surcharges, and tax.
+CloudWatch is the largest cost item at $8.22, around 82% of the total, because the estimate reserves room for 20 custom metrics alongside 15 standard alarms. The historical cost of $0.00 in the Calculator export does not confirm zero actual project charges, as no separate AWS Billing or Cost Explorer report for AgriPulse INT is attached. The estimate does not include DEV resources, taxes, or unexpected retry spikes.
 
 ### 5. Project Team
 
 | Member | Subsystem | Main Responsibilities |
 | --- | --- | --- |
-| Member 1 | Data Collection & Storage | Acquisition, normalization, DynamoDB SourceData, Scheduler, Data Contract, source monitoring, DEV and INT deployment. |
+| Member 1 | Data Collection & Storage | Data collection, normalization, DynamoDB SourceData, Scheduler, Data Contract, source monitoring, DEV and INT deployment. |
 | Member 2 | Analytics | Analytics, Configuration and RegionalInsights, outputs, events/outbox, and integration. |
 | Member 3 | Web & API | HTTP API, backend Lambda, Dashboard, S3 and CloudFront, retrieval validation. |
 | Member 4 | Notification | Queue/DLQ, worker, SES, failure and duplicate handling, and cost coordination. |
@@ -194,16 +194,16 @@ The four members work independently and coordinate contracts, configuration, and
 
 AWS Budgets provides monitoring alerts rather than an automatic spending ceiling.
 
-#### 6.2. Risk and Mitigation
+#### 6.2. Risks and Solutions
 
-| Risk | Mitigation |
+| Risk | Solution |
 | --- | --- |
 | Price page or usage terms change | Verify permission, validate records, and use permitted CSV fallback when applicable. |
 | Missing or stale weather data | Bounded retries, retain last valid results, display freshness, and limit sensitive advice. |
 | Insufficient historical data or farm-level mismatch | Suppress insufficient-sample statistics and disclose representative locations and reanalysis limitations. |
 | Integration issues or duplicate events | Stable Data Contract, independent DEV, retry/idempotency tests, outbox, and DLQ controls. |
 | Failed or duplicate email | Check recipient eligibility, quota, and send state, distinguishing SES acceptance from inbox receipt. |
-| Unsupported cultivation rules | Use reviewed and referenced guidance, avoiding dosage or precise irrigation prescriptions. |
+| Unsupported cultivation rules | Use reviewed and referenced guidance, avoiding dosage or exact irrigation instructions. |
 | Excess cost or limited AWS access | Budget alerts, usage measurement, IAM review, and cleanup. |
 
 ### 7. Overall Verification
