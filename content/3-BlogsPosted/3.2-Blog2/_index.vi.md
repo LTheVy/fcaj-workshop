@@ -39,7 +39,7 @@ Bạn thường chọn BatchSize và maxReceiveCount thế nào cho workload th�
 
 ## Sơ đồ minh họa
 
-![Sơ đồ API Gateway, SQS, Lambda, DynamoDB, EventBridge và DLQ](../../../images/3-BlogsPosted/sqs-dlq-eventbridge-decoupling.png)
+![Sơ đồ API Gateway, SQS, Lambda, DynamoDB, EventBridge và DLQ](/images/3-BlogsPosted/sqs-dlq-eventbridge-decoupling.png)
 
 ## Tài liệu tham khảo
 

@@ -1,6 +1,6 @@
 ---
 title: "Các bài blogs đã đăng"
-date: 2024-01-01
+date: 2026-12-20
 weight: 3
 chapter: false
 pre: " <b> 3. </b> "
@@ -22,7 +22,7 @@ Tình huống 10.000 workflow giỏ hàng và cách dùng Bulk Stop, Dry Run cù
 
 Thiết kế intake bất đồng bộ, xử lý theo lô, cách ly bản tin lỗi và phát sự kiện cảnh báo.
 
-[Đọc bài 2](./3.2-blog2/index.html)
+[Đọc bài 2](./3.2-blog2/)
 
 ## 3. Thiết kế Serverless Batch Pipeline với EventBridge Scheduler và DynamoDB GSI: một vài quyết định kiến trúc từ quá trình triển khai
 
@@ -30,4 +30,4 @@ Thiết kế intake bất đồng bộ, xử lý theo lô, cách ly bản tin l�
 
 Phân tách hai tầng retry, dùng sparse GSI theo khu vực và giảm lượt gọi Weather API từ 25 xuống 3 trong bộ dữ liệu thử.
 
-[Đọc bài 3](./3.3-blog3/index.html)
+[Đọc bài 3](./3.3-blog3/)

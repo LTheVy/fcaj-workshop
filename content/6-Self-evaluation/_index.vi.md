@@ -1,12 +1,12 @@
 ---
 title: "Tự đánh giá"
-date: 2024-01-01
+date: 2026-12-20
 weight: 6
 chapter: false
 pre: " <b> 6. </b> "
 ---
 
-Trong suốt thời gian thực tập tại **Công ty TNHH Amazon Web Services Viet Nam** trong chương trình **First Cloud AI Journey** từ ngày **01/10/2026** đến **20/12/2026**, mình có cơ hội áp dụng kiến thức công nghệ đã học vào môi trường thực tế.
+Trong suốt thời gian thực tập tại **Công ty TNHH Amazon Web Services Việt Nam** trong chương trình **First Cloud AI Journey** từ ngày **28/09/2026** đến **20/12/2026**, mình có cơ hội áp dụng kiến thức công nghệ đã học vào môi trường thực tế.
 
 Qua 12 tuần thực tập, mình đã làm quen với AWS Account và quản lý chi phí, IAM, VPC, EC2, RDS, Lightsail Containers, Auto Scaling, CloudWatch, Route 53 Hybrid DNS, kiến trúc mạng và triển khai ứng dụng trên AWS.
 

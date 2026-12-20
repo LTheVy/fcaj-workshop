@@ -51,7 +51,7 @@ Chọn orchestration theo workflow, thiết kế idempotency tại ứng dụng,
 
 ## Sơ đồ minh họa
 
-![Luồng EventBridge Scheduler, Lambda, DynamoDB sparse GSI và Weather API](../../../images/3-BlogsPosted/serverless-weather-batch-pipeline.png)
+![Luồng EventBridge Scheduler, Lambda, DynamoDB sparse GSI và Weather API](/images/3-BlogsPosted/serverless-weather-batch-pipeline.png)
 
 ## Tài liệu tham khảo
 

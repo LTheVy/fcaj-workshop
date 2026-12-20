@@ -1,6 +1,6 @@
 ---
 title: "Các events đã tham gia"
-date: 2024-01-01
+date: 2026-12-20
 weight: 4
 chapter: false
 pre: " <b> 4. </b> "

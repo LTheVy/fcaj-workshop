@@ -114,7 +114,7 @@ Kết quả mong muốn:
 
 Nếu nhìn vào sơ đồ minh họa bên dưới, chúng ta có thể thấy sự khác biệt giữa hai cách tiếp cận.
 
-![Sơ đồ so sánh 10.000 yêu cầu dừng riêng lẻ với một yêu cầu khởi tạo job Bulk Stop cho phiên bản 3](../../../images/3-BlogsPosted/lambda-durable-bulk-stop.png)
+![Sơ đồ so sánh 10.000 yêu cầu dừng riêng lẻ với một yêu cầu khởi tạo job Bulk Stop cho phiên bản 3](/images/3-BlogsPosted/lambda-durable-bulk-stop.png)
 
 Trước đây, ứng dụng phải gửi 10.000 yêu cầu dừng riêng lẻ. Với Bulk Stop Executions, ứng dụng chỉ cần gửi một yêu cầu để khởi tạo tác vụ xử lý hàng loạt, Lambda xử lý các execution phù hợp ở nền. Số 10.000 là quy mô của ví dụ, còn một API request là yêu cầu khởi tạo job. Việc kiểm tra tiến độ dùng API riêng.
 

@@ -1,6 +1,6 @@
 ---
 title: "Chia sẻ, đóng góp ý kiến"
-date: 2024-01-01
+date: 2026-12-20
 weight: 7
 chapter: false
 pre: " <b> 7. </b> "
@@ -12,7 +12,7 @@ pre: " <b> 7. </b> "
 Môi trường làm việc chuyên nghiệp, không gian làm việc thoải mái và tạo điều kiện thuận lợi để mọi người tập trung, nâng cao hiệu quả công việc.
 
 **2. Sự hỗ trợ của mentor / team admin**  
-Các mentor và admin luôn sẵn sàng hỗ trợ trong qua trình làm việc cũng như giải đáp những thắc mắc và khó khăn một cách kịp thời.
+Các mentor và admin luôn sẵn sàng hỗ trợ trong quá trình làm việc cũng như giải đáp những thắc mắc và khó khăn một cách kịp thời.
 
 **3. Sự phù hợp giữa công việc và chuyên ngành học**  
 Công việc khá phù hợp với chuyên ngành mình đang theo học, đặc biệt là các lĩnh vực liên quan đến phát triển phần mềm và triển khai dự án trên nền tảng Cloud.
