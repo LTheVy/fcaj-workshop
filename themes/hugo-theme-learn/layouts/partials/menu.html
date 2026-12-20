@@ -43,7 +43,7 @@
               <select id="select-language" onchange="location = this.value;">
                 {{ range .Page.AllTranslations }}
                 <option value="{{ .Permalink }}" {{ if eq .Lang $.Page.Lang }}selected{{ end }}>
-                  {{ .Language.Params.label }}
+                  {{ .Language.LanguageName }}
                 </option>
                 {{ end }}
               </select>
