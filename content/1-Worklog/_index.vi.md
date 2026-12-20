@@ -6,14 +6,7 @@ chapter: false
 pre: " <b> 1. </b> "
 ---
 
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
-
-**Trong trang này** bạn sẽ cần giới thiệu worklog của bạn **như thế nào**? Bạn hoàn thành chương trình trong vòng **bao nhiêu tuần**? Bạn **đã làm gì** trong các tuần đó?
-
-
-Thông thường và cũng là tiêu chuẩn, một worklog được thực hiện trong khoảng 3 tháng (trong suốt thời gian thực tập) với nội dung các tuần như sau:
+Nhật ký công việc tổng hợp quá trình thực tập kéo dài 12 tuần tại chương trình **First Cloud AI Journey (FCAJ)**, từ ngày **01/10/2026 đến 20/12/2026**, với lịch làm việc từ Thứ Hai đến Thứ Sáu. Nội dung được trình bày theo từng tuần, bao gồm việc tìm hiểu kiến thức nền tảng về AWS, thực hành các bài lab trên nền tảng [AWS Cloud Journey](https://cloudjourney.awsfcaj.com/) và tham gia triển khai dự án thực tế. Qua đó, nhật ký ghi nhận tiến độ học tập, các công việc đã thực hiện và những kiến thức, kỹ năng tích lũy được trong suốt kỳ thực tập.
 
 **Tuần 1:** [Làm quen với AWS và các dịch vụ cơ bản trong AWS](1.1-week1/)
 
