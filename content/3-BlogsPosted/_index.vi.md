@@ -6,15 +6,15 @@ chapter: false
 pre: " <b> 3. </b> "
 ---
 
-Ba bài viết kỹ thuật của nhóm đã đăng trong AWS Study Group VN. Mỗi trang có thông tin đăng bài, nội dung, sơ đồ minh họa và tài liệu tham khảo.
+Ba bài viết kỹ thuật của nhóm đã đăng trong AWS Study Group VN.
 
-## 1. 3 ngộ nhận về chi phí Serverless trên AWS khiến hóa đơn phình to mà ít người để ý
+## 1. AWS Lambda Durable Functions – Làm thế nào để dừng 10.000 workflow chỉ với một API request? {#blog-1}
 
-**Khắc Dương** · 26/11/2026, 21:38
+**Nhất Kha** · 19/12/2026, 16:41
 
-Tối ưu chi phí ở ba tầng với AWS Lambda Power Tuning, DynamoDB TTL và Amazon S3 Lifecycle.
+Tình huống 10.000 workflow giỏ hàng và cách dùng Bulk Stop, Dry Run cùng bộ lọc phiên bản để xử lý sự cố.
 
-[Đọc bài 1](./3.1-blog1/index.html)
+[Đọc bài 1](./3.1-blog1/)
 
 ## 2. Hệ thống hứng 1,000+ request/giây cùng lúc: Hỏi - Đáp nhanh về kiến trúc tách tải với SQS, DLQ và EventBridge
 

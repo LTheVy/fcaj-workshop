@@ -6,15 +6,15 @@ chapter: false
 pre: " <b> 3. </b> "
 ---
 
-Three technical posts by the team, published in AWS Study Group VN. Each page contains publication details, the article, its diagram, and references.
+Three technical posts by the team, published in AWS Study Group VN.
 
-## 1. Three AWS Serverless Cost Myths That Can Inflate Your Bill
+## 1. AWS Lambda Durable Functions – How can one API request start stopping 10,000 workflows? {#blog-1}
 
-**Khắc Dương** · 26 November 2026, 21:38
+**Nhất Kha** · 19 December 2026, 16:41
 
-Cost optimization across three layers using AWS Lambda Power Tuning, DynamoDB TTL, and Amazon S3 Lifecycle.
+A 10,000-workflow shopping-cart example covering Bulk Stop, dry runs, and version filters.
 
-[Read blog 1](./3.1-blog1/index.html)
+[Read blog 1](./3.1-blog1/)
 
 ## 2. Handling 1,000+ Requests per Second: A Q&A on Decoupling with SQS, DLQ, and EventBridge
 

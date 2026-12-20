@@ -6,538 +6,232 @@ chapter: false
 pre: " <b> 2. </b> "
 ---
 
-# AgriPulse: Sổ cái chi phí, giá hòa vốn và so sánh đồng đẳng cho hợp tác xã cà phê trên AWS
+## AgriPulse - Hệ thống theo dõi giá cà phê, phân tích thời tiết và hỗ trợ canh tác Robusta trên nền tảng AWS
 
-**Đề xuất FCAJ, phiên bản 3.2 · 27/11/2026**
-**English title:** AgriPulse: Serverless Farm Cost Ledger, Break-Even Analytics and Peer Benchmarking for Robusta Cooperatives
-**Hình thức:** 4 thành viên làm chung và chấm điểm chung một Workshop · 4 tuần kỹ thuật · AWS `ap-southeast-1`
-**Đối tượng hướng tới:** hợp tác xã (HTX) cà phê tại Krông Pắk và Cư M’gar, Đắk Lắk. Hiện chưa có HTX đối tác được xác nhận.
+* Chương trình: First Cloud AI Journey
+* Quy mô nhóm: 4 thành viên
+* Thời gian kế hoạch: 4 tuần
+* Region: Asia Pacific (Singapore), ap-southeast-1
+* Kiến trúc: Serverless, hướng sự kiện
+* Repository: [integration/agripulse](https://github.com/TrieuHieu842/AWS-AgriPulse/tree/integration/agripulse)
+* Dashboard: [AgriPulse](https://d2escos1j99vfn.cloudfront.net/)
 
-> **Xác nhận phạm vi nộp bài:** Nhóm 4 người làm chung và chấm điểm chung một Workshop trong 4 tuần kỹ thuật (đối chiếu thêm với mentor về hồ sơ cá nhân: worklog Week 1–12, 3 blog, 3 sự kiện check-in theo [trang quy định FCAJ](https://hcm-rules.awsfcaj.com/3-project/)).
+### 1. Bối cảnh và động lực
 
----
+#### 1.1. Tổng quan điều hành
 
-## 1. Bài toán và giá trị đề xuất
+Người trồng cà phê Robusta tại Tây Nguyên cần theo dõi giá thu mua, điều kiện thời tiết và thông tin chăm sóc cây theo thời điểm canh tác. Những thông tin này phân bố ở nhiều nguồn, khiến việc tra cứu, tổng hợp và theo dõi biến động đòi hỏi nhiều thao tác.
 
-Một hộ trồng cà phê khó biết **mỗi kg nhân tốn bao nhiêu tiền** khi chi phí rải rác trong cả vụ, công gia đình không được ghi lại, và sản lượng được cân ở nhiều dạng (quả tươi, quả khô, nhân). HTX cũng khó so sánh chi phí giữa các hộ mà không để lộ số liệu của từng người.
+AgriPulse đề xuất một hệ thống tập trung thu thập và xử lý dữ liệu giá cà phê nội địa, dữ liệu khí tượng và kiến thức canh tác đã tuyển chọn. Hệ thống phân tích dữ liệu theo khu vực, cung cấp kết quả qua Web Dashboard và gửi email khi có sự kiện đáp ứng điều kiện cấu hình. Kiến trúc serverless hướng sự kiện trên AWS phù hợp với các tác vụ định kỳ và lưu lượng truy cập không liên tục, đồng thời giảm nhu cầu quản lý máy chủ.
 
-AgriPulse giải quyết bốn việc:
+Đây là sản phẩm thử nghiệm hỗ trợ tham khảo, không thay thế quan trắc tại vườn hoặc tư vấn chuyên gia nông học.
 
-1. Ghi chi phí và sản lượng theo vụ. Nông dân tự nhập, hoặc cán bộ HTX nhập thay.
-2. Tính giá hòa vốn **chỉ khi dữ liệu đủ điều kiện**, và nói rõ còn thiếu gì.
-3. So sánh chi phí giữa các hộ đã đóng vụ, có biện pháp giảm nguy cơ nhận diện.
-4. Gửi email khi giá tham chiếu vừa vượt mức mục tiêu mà nông dân đã chọn.
+#### 1.2. Bài toán và mục tiêu
 
-**Nguyên tắc:** thiếu dữ liệu thì không kết luận; mỗi con số truy được về dữ liệu đầu vào và phiên bản công thức; hệ thống không khuyên bán, lưu kho, bón phân hay tưới.
+* Giá cà phê: thông tin giá thay đổi theo ngày và khu vực, cần chuẩn hóa, lưu lịch sử và xác định biến động.
+* Thời tiết: dự báo theo giờ cần được tổng hợp thành thông tin thuận tiện cho việc lựa chọn thời điểm canh tác.
+* Kiến thức chăm sóc: nội dung chuyên ngành cần được tổ chức theo mùa vụ và điều kiện phù hợp.
+* Độ tin cậy và tự động hóa: dữ liệu thiếu, cũ hoặc lỗi nguồn có thể dẫn đến thông tin không phù hợp, nên quy trình cần có kiểm tra chất lượng, xử lý lỗi và giám sát.
 
----
+Mục tiêu là tích hợp bốn phân hệ tự động trên AWS, giúp người trồng tra cứu thông tin theo khu vực từ một Dashboard thay vì phải tự tổng hợp nhiều nguồn. Hệ thống sử dụng mô hình trả phí theo mức sử dụng, hạ tầng dưới dạng mã và xử lý theo sự kiện để phù hợp quy mô thử nghiệm.
 
-## 2. Phạm vi
+#### 1.3. Chức năng và tình huống sử dụng
 
-| Trong MVP | Backlog |
+| Nhóm nghiệp vụ | Phạm vi mục tiêu |
 | --- | --- |
-| Quản lý hộ, liên kết tài khoản, thửa đất | Định mức N / P₂O₅ / K₂O |
-| Vụ mùa, 6 nhóm chi phí, sản lượng, sửa và hủy | Cảnh báo tưới |
-| Giá hòa vốn dự kiến và cuối vụ | Khuyến nghị bán hoặc lưu kho |
-| Benchmark các vụ đã đóng | Benchmark giữa vụ theo mốc chốt |
-| Import giá, dải biến động 60 ngày | Lô hàng, QR, truy xuất chuỗi |
-| Một loại email: giá vượt mục tiêu | Bản tin tuần, feedback, Zalo/SMS, SES Production |
-| Kiểm tra tọa độ (`geolocationValid`) | Hồ sơ thẩm định EUDR |
-| Hiển thị mưa và ET0 để tham khảo | Quy tắc nông học dựa trên thời tiết |
+| Giá cà phê | Thu thập giá nội địa, lưu lịch sử, biến động, SMA7 và SMA30 khi đủ dữ liệu hợp lệ. |
+| Thời tiết | Thu thập dữ liệu hiện tại, dự báo theo giờ và dữ liệu lịch sử từ Open-Meteo, kiểm soát thời điểm cập nhật. |
+| Phân tích | Khung thời tiết phù hợp, tổng hợp mưa và ET0, nội dung chăm sóc theo quy tắc có nguồn tham chiếu. |
+| Đánh giá dự báo | So sánh dự báo lịch sử với dữ liệu tham chiếu và công bố chỉ số khi đủ mẫu kiểm chứng. |
+| Web và thông báo | Dashboard, HTTP API, bản tin và thông báo email theo cấu hình người nhận hợp lệ. |
+| Vận hành | Triển khai bằng AWS SAM, logging, monitoring, retry, DLQ, kiểm soát chi phí và thu hồi tài nguyên. |
 
-Một tính năng chỉ rời backlog khi có đủ **dữ liệu đầu vào, cơ sở chuyên môn và cách kiểm chứng**.
+Người dùng chọn khu vực để xem giá, biến động, thông tin thời tiết và nội dung canh tác tham khảo. Khi một sự kiện đáp ứng điều kiện được cấu hình, hệ thống tạo yêu cầu thông báo email đến người nhận hợp lệ.
 
-Dữ liệu 60 hộ mô phỏng dùng để kiểm tra hệ thống chạy đúng. Nó **không chứng minh** hiệu quả kinh tế, mức tiết kiệm hay việc nông dân sẽ sử dụng.
+#### 1.4. Điều kiện thành công
 
----
+* Dữ liệu nguồn được thu thập, chuẩn hóa, ghi nhận và xử lý xuyên suốt giữa bốn phân hệ.
+* Dashboard truy xuất và hiển thị đúng dữ liệu API, thông báo tới đúng người nhận đủ điều kiện.
+* Có thể tái lập quá trình triển khai, quan sát lỗi và kiểm soát tài nguyên cùng chi phí.
+* Mã nguồn, sơ đồ, minh chứng và tài liệu Workshop song ngữ đầy đủ để người khác hiểu và thực hành.
 
-## 3. Người dùng và quyền
+#### 1.5. Giả định và ràng buộc
 
-| Vai trò | Được làm | Không được làm |
+* Người dùng mục tiêu là người trồng Robusta ở Tây Nguyên, với kịch bản thử nghiệm từ 20 đến 50 người dùng và 4 đến 10 người nhận email.
+* Môi trường tích hợp triển khai tại Singapore, nguồn giá và thời tiết phụ thuộc kết nối, điều khoản khai thác và hạn mức nhà cung cấp.
+* Dữ liệu và phân tích có giới hạn theo vùng, số mẫu và độ mới, không thay thế quan trắc tại vườn hoặc chuyên gia nông học.
+* Ngân sách mục tiêu là 10 USD mỗi tháng ở cấp tài khoản.
+
+### 2. Kiến trúc giải pháp và kế hoạch kỹ thuật
+
+#### 2.1. Kiến trúc tổng thể
+
+Bốn phân hệ được tổ chức thành các SAM stack có trách nhiệm riêng, tích hợp qua cấu hình và các giao diện dữ liệu, sự kiện. Môi trường tích hợp sử dụng Region Singapore, còn môi trường phát triển phục vụ thử nghiệm độc lập.
+
+| Phân hệ | SAM template | Tài nguyên và trách nhiệm chính |
 | --- | --- | --- |
-| Khách | Xem giá và thời tiết công khai của HTX demo | Xem dữ liệu hộ |
-| `FARMER` | Quản lý thửa, vụ, sự kiện của mình; đặt mục tiêu giá; bật hoặc tắt email; xem benchmark | Xem hộ khác; sửa `role`, `coopId`, `memberId`, `regionId` |
-| `COOP_ADMIN` | Quản lý hộ trong HTX mình, nhập thay, import giá, công bố benchmark | Truy cập HTX khác; bật email thay nông dân |
-| Vận hành (IAM) | Tạo HTX, gán nhóm `COOP_ADMIN`, chạy runbook | Không có giao diện web riêng |
+| Thu thập và lưu trữ dữ liệu | data-collection/template.yaml | EventBridge Scheduler kích hoạt Lambda thu thập dữ liệu, chuẩn hóa và lưu SourceData trên DynamoDB. |
+| Phân tích dữ liệu | analytics/template.yaml | Lambda xử lý sự kiện từ DynamoDB Streams và lịch phân tích, lưu cấu hình và kết quả vào Configuration, RegionalInsights, phát yêu cầu thông báo qua SQS. |
+| Web và API | web-api/infrastructure/template.yaml | HTTP API, Lambda đọc dữ liệu, cùng S3 và CloudFront phân phối giao diện web. |
+| Hệ thống thông báo | notification/template.yaml | SQS, Dead-letter Queue, Lambda gửi email, bảng Notifications và Amazon SES. |
 
-**Liên kết tài khoản với hồ sơ hộ:**
+Luồng dữ liệu đến Dashboard: nguồn giá và thời tiết -> Lambda thu thập được kích hoạt theo lịch -> DynamoDB SourceData -> DynamoDB Streams và Lambda phân tích -> RegionalInsights. Người dùng tải frontend qua CloudFront và S3, frontend gửi HTTP request đến API Gateway để Lambda đọc các bảng dữ liệu được cấp quyền và trả kết quả đã tính trước, giúp hạn chế việc phân tích lại khi người dùng mở trang.
 
-1. Cán bộ HTX tạo hồ sơ `memberId`. Hộ chưa cần tài khoản.
-2. Khi hộ muốn tự dùng, cán bộ xác minh trực tiếp rồi tạo mã mời dùng một lần, hết hạn sau 48 giờ. Hệ thống chỉ lưu mã băm.
-3. Nông dân đăng nhập Cognito và gọi `POST /me/claim`.
-4. Một DynamoDB transaction đánh dấu mã đã dùng, gắn `cognitoSub` vào `memberId`, và tạo bản ghi `AccountLinks` khóa theo `cognitoSub`. Điều kiện ghi bảo đảm mỗi tài khoản và mỗi hồ sơ chỉ liên kết một lần.
+Luồng sự kiện đến email: phân hệ phân tích xác định sự kiện cần thông báo, ghi kết quả và trạng thái xử lý theo mẫu Outbox -> SQS Notification Queue -> Lambda thông báo kiểm tra điều kiện người nhận, trạng thái phiên bản và chống trùng -> Amazon SES. DLQ, cơ chế retry và phục hồi xử lý giúp tăng độ tin cậy và hạn chế gửi trùng.
 
-GSI không bảo đảm tính duy nhất, nên liên kết dùng bảng `AccountLinks`. Tài khoản chưa liên kết không đọc được dữ liệu hộ nào. Mọi thao tác nhập thay đều lưu `recordedBy`.
+![Kiến trúc tổng thể AgriPulse trên AWS](/images/architecture/AgriPulse.png "Kiến trúc tổng thể AgriPulse trên AWS")
 
----
+#### 2.2. Lựa chọn dịch vụ AWS
 
-## 4. Mô hình vụ và dữ liệu đầu vào
-
-### 4.1. Vụ mùa
-
-Mỗi hộ có một hồ sơ cho mỗi vụ cà phê (`seasonId`, ví dụ `2026-27`), gồm:
-
-- `productiveAreaHa`: diện tích cà phê cho thu hoạch quy đổi trong vụ (với vườn trồng xen, chỉ tính phần diện tích cà phê tương ứng để khớp với chi phí đã nhân `coffeeSharePct`), được lưu cố định theo vụ để sửa thửa đất không làm đổi vụ cũ.
-- `expectedGreenYieldKg`: sản lượng nhân **cả vụ** do hộ hoặc cán bộ HTX khai, kèm ngày cập nhật.
-- `status`: `OPEN` hoặc `CLOSED`.
-- Trạng thái của từng nhóm chi phí.
-- `inputVersion`: tăng mỗi khi dữ liệu đầu vào thay đổi.
-
-MVP tính ở **cấp hộ và vụ**, không phân bổ xuống từng thửa. Chi phí được gán theo vụ mà nó phục vụ, không theo ngày chi tiền. Với chi phí dùng chung cho vườn trồng xen, người nhập khai tổng tiền và `coffeeSharePct`; hệ thống chỉ tính phần của cà phê và ghi rõ tỷ lệ này là do người dùng khai.
-
-### 4.2. Sáu nhóm chi phí
-
-| Mã | Nội dung |
+| Dịch vụ | Vai trò và lý do lựa chọn |
 | --- | --- |
-| `FERTILIZER` | Phân bón |
-| `IRRIGATION` | Điện, dầu, nước, chi phí tưới |
-| `PESTICIDE` | Thuốc bảo vệ thực vật |
-| `LABOR` | Công chăm sóc, cắt tỉa, thu hái; gồm công thuê và công gia đình |
-| `TRANSPORT_POSTHARVEST` | Vận chuyển, phơi, sấy, sơ chế |
-| `OTHER_FINANCE` | Lãi vay, phần khấu hao phân bổ cho vụ, chi phí khác |
+| AWS Lambda | Thực thi từng tác vụ khi có lịch, dữ liệu mới hoặc request, thay vì duy trì máy chủ liên tục. |
+| Amazon EventBridge Scheduler | Quản lý các tác vụ định kỳ thu thập, phân tích và bản tin. |
+| Amazon DynamoDB và Streams | Lưu dữ liệu truy xuất theo khóa và kích hoạt xử lý khi có thay đổi tại bảng nguồn hoặc cấu hình. |
+| Amazon SQS và DLQ | Tách tiến trình phân tích khỏi gửi email, lưu thông điệp thất bại theo chính sách redrive. |
+| Amazon API Gateway | Cung cấp HTTP API endpoint cho frontend kết nối Lambda truy xuất dữ liệu. |
+| Amazon S3 và CloudFront | Lưu và phân phối frontend tĩnh qua HTTPS với bucket private và Origin Access Control. |
+| Amazon SES | Gửi email theo người nhận và sự kiện đủ điều kiện. |
+| AWS IAM | Giới hạn quyền theo chức năng của từng phân hệ. |
+| Amazon CloudWatch | Quản lý logs, metrics và alarms phục vụ theo dõi nguồn dữ liệu, xử lý và hàng đợi. |
+| AWS SAM và CloudFormation | Quản lý hạ tầng bằng mã, triển khai lại và thu hồi theo stack. |
+| AWS Budgets và Amazon SNS | Cảnh báo chi phí và vận hành theo cấu hình. |
 
-Máy móc và chi phí trồng mới chỉ được ghi **phần phân bổ cho vụ**. Mỗi khoản có `costNature` là `CASH` hoặc `NON_CASH`.
+Kiến trúc không sử dụng các dịch vụ dưới đây vì chưa phù hợp với đặc thù tải và phạm vi thực tế của hệ thống:
 
-**Công gia đình** được nhập theo ngày công (`laborDays`), không lưu số tiền cố định ở sự kiện; `EconomicsEngine` nhân `laborDays × familyLaborDayRateVnd` của đúng vụ đó và tính vào `NON_CASH`. Nhờ vậy hộ dùng công nhà không bị coi là có chi phí thấp hơn chỉ vì không trả tiền. Đơn giá phải được đặt trước khi nhập ngày công gia đình đầu tiên và **không đổi qua API trong vụ đó** (`PUT /coop/settings` trả `409` nếu đã phát sinh sự kiện công gia đình), vì thay đổi này không làm tăng `inputVersion` của từng hộ. Nếu đặt sai, vận hành sửa theo runbook rồi chạy `recompute_all` cho HTX; benchmark đã công bố dùng đơn giá cũ phải được thu hồi.
+* Amazon EC2: Tác vụ thu thập chạy theo lịch và phân tích chạy theo sự kiện với lưu lượng nhỏ, nên dùng AWS Lambda trả phí theo lượt thực thi sẽ tiết kiệm hơn việc duy trì máy chủ chạy liên tục.
+* Amazon RDS: Dữ liệu giá cà phê, thời tiết, cấu hình và kết quả phân tích được truy xuất trực tiếp theo khóa PK/SK và kết hợp DynamoDB Streams, nên DynamoDB On-demand phù hợp hơn và tránh chi phí duy trì cụm cơ sở dữ liệu quan hệ.
+* VPC riêng và NAT Gateway: Các hàm Lambda chỉ truy xuất API HTTPS công khai và gọi dịch vụ AWS qua IAM, không kết nối tài nguyên nội bộ trong mạng riêng nên không cần NAT Gateway gây phát sinh chi phí cố định theo giờ.
+* Amazon Bedrock: Khuyến nghị canh tác hiện được tạo bằng Rule Engine dựa trên ngưỡng thời tiết và quy tắc đã rà soát để đảm bảo kết quả ổn định, dễ kiểm soát và không phát sinh chi phí suy luận mô hình.
+* AWS IoT: Hệ thống lấy dữ liệu khí tượng theo khu vực qua API công khai ở quy mô thử nghiệm, chưa kết nối cảm biến vật lý tại vườn.
 
-### 4.3. Độ đầy đủ theo từng nhóm
+#### 2.3. Phương án triển khai
 
-Không có sự kiện **không có nghĩa là không phát sinh**. Mỗi nhóm phải có một trạng thái:
+Sử dụng AWS SAM để khai báo và triển khai các stack riêng cho từng phân hệ. Các thành viên phát triển song song trên môi trường phát triển bằng Data Contract và fixture đã thống nhất, sau đó tích hợp theo output và parameter thực tế trên môi trường tích hợp. Mã nguồn và cấu hình được quản lý phiên bản trên GitHub, kiểm tra đầu ra từng phân hệ trước khi chạy xuyên suốt hai luồng.
 
-| Trạng thái | Ý nghĩa |
+#### 2.4. Bảo mật, độ tin cậy và giám sát
+
+| Khía cạnh | Định hướng thiết kế |
 | --- | --- |
-| `UNKNOWN` | Chưa xác nhận. Đây là mặc định |
-| `IN_PROGRESS` | Đã nhập đủ đến ngày `completeThrough`, còn có thể phát sinh |
-| `COMPLETE` | Người nhập xác nhận đã đủ cho cả vụ |
-| `NOT_APPLICABLE` | Người nhập xác nhận cả vụ không phát sinh |
+| Truy cập | IAM theo quyền tối thiểu, không lưu cứng thông tin xác thực và không ghi dữ liệu nhạy cảm trong log. |
+| Hạ tầng và dữ liệu | HTTPS, S3 private với OAC, mã hóa mặc định của dịch vụ. |
+| Độ tin cậy | Retry có giới hạn, idempotency, Outbox và DLQ, kiểm tra dữ liệu cũ, message trùng và lỗi nguồn. |
+| Quan sát | CloudWatch Logs, Metrics và Alarms cho pipeline và hàng đợi. |
+| Hiệu năng và chi phí | Tính trước kết quả, Lambda theo sự kiện, theo dõi mức sử dụng và thu hồi tài nguyên không dùng. |
 
-Với nhóm `IN_PROGRESS`, dự báo cần `remainingCashVnd`, `remainingNonCashVnd` và thời điểm xác nhận. Giá trị 0 hợp lệ, để trống thì không.
+Các lựa chọn trên đáp ứng năm trụ cột AWS Well-Architected: Operational Excellence, Security, Reliability, Performance Efficiency và Cost Optimization.
 
-**Chống tính đôi:** khi có sự kiện được thêm, sửa hoặc hủy trong một nhóm sau thời điểm xác nhận ước tính, ước tính đó chuyển thành **hết hiệu lực**. Người dùng phải xác nhận lại phần còn lại. Hệ thống không tự trừ vì không biết khoản mới có nằm trong ước tính cũ hay không. Nhóm đang `COMPLETE` hoặc `NOT_APPLICABLE` mà có thay đổi thì quay về `IN_PROGRESS`.
+### 3. Hoạt động và kết quả thực hiện
 
-### 4.4. Sản lượng
+#### 3.1. Kế hoạch 4 tuần
 
-Sự kiện `HARVEST` nhận ba dạng: `GREEN_BEAN`, `DRIED_CHERRY`, `FRESH_CHERRY`. Một lượng cà phê chỉ được ghi một lần, ở dạng đã cân tại thời điểm thu hoạch.
-
-- Dạng khác nhân bắt buộc có `toGreenRatio` (kg nhân trên 1 kg đầu vào) và `ratioSource`: `MEASURED_LOT` hoặc `COOP_DECLARED`.
-- `DEMO_DEFAULT` (ví dụ quả tươi `0.22`) **chỉ được dùng trong stack `-fixture`**. Đây là giá trị minh họa, không phải định mức. Stack `-live` từ chối giá trị này.
-- HTX phải thống nhất tiêu chuẩn độ ẩm của nhân trước khi dùng số liệu thật.
-
-### 4.5. Đóng vụ và sửa sai
-
-- Chỉ đóng được vụ khi **cả 6 nhóm** là `COMPLETE` hoặc `NOT_APPLICABLE`, diện tích lớn hơn 0, sản lượng nhân thực tế lớn hơn 0, và người dùng xác nhận đã thu hoạch xong.
-- Vụ đã đóng từ chối sự kiện mới. Muốn sửa phải mở lại (`reopen`), có ghi lý do. Hệ thống chặn `reopen` (`409`) nếu nhóm/vụ đó đã có `CoopBenchmarks` ở trạng thái `PUBLISHED` (muốn sửa phải thu hồi benchmark trước).
-- Sửa sự kiện tạo bản ghi mới có `supersedesEventId` và chuyển bản cũ sang `CANCELLED` trong cùng một transaction. Không xóa lịch sử.
-- Mỗi yêu cầu tạo mới mang `Idempotency-Key` để bấm gửi hai lần không tạo hai khoản chi.
-
----
-
-## 5. Công thức
-
-Chỉ cộng sự kiện `ACTIVE`, sau khi áp `coffeeSharePct`.
-
-| Chỉ số | Công thức | Điều kiện hiển thị |
+| Giai đoạn | Hoạt động chính | Kết quả dự kiến |
 | --- | --- | --- |
-| Chi phí đã ghi nhận trên ha | `IncurredCost / productiveAreaHa` | Diện tích > 0. Luôn kèm trạng thái 6 nhóm |
-| Giá hòa vốn dự kiến | `(IncurredCost + Remaining) / expectedGreenYieldKg` | Vụ `OPEN`; không nhóm nào `UNKNOWN`; nhóm `IN_PROGRESS` có ước tính còn hiệu lực; sản lượng dự kiến > 0 và không nhỏ hơn sản lượng đã hái |
-| Giá hòa vốn cuối vụ | `IncurredCost / actualGreenYieldKg` | Vụ `CLOSED` |
+| Tuần 1 - Nghiên cứu và thiết kế | Khảo sát nguồn dữ liệu, yêu cầu, phân tích nghiệp vụ, thống nhất Data Contract, kiến trúc, IAM, phân công và fixture. | Proposal, sơ đồ sơ bộ, hợp đồng dữ liệu và kế hoạch nhóm. |
+| Tuần 2 - Phát triển và DEV | Bốn thành viên phát triển, tạo SAM template, triển khai độc lập, kiểm thử đơn vị và chia sẻ thông số kết nối. | Bốn phân hệ DEV, dữ liệu mẫu và hướng dẫn ghép nối. |
+| Tuần 3 - Tích hợp INT | Triển khai stack theo phụ thuộc, kết nối nguồn -> phân tích -> API/Dashboard và sự kiện -> email, kiểm lỗi, lịch chạy và độ mới. | Nhánh tích hợp, Dashboard INT và kết quả kiểm thử tích hợp. |
+| Tuần 4 - Kiểm thử và hoàn thiện | Kiểm thử E2E, IAM, lỗi/retry/DLQ, hiệu năng và chi phí, hoàn thiện sơ đồ, Pricing Calculator, Workshop song ngữ, Demo và thu hồi tài nguyên. | Bộ minh chứng, tài liệu Workshop, dự toán và sản phẩm hoàn chỉnh. |
 
-Trong thời gian vụ còn mở, mẫu số **luôn là sản lượng dự kiến cả vụ**, kể cả khi đã hái một phần.
+#### 3.2. Ngoài phạm vi
 
-Mỗi giá hòa vốn được tính theo hai cách:
+* Dự báo giá hoặc năng suất bằng học máy, tích hợp GenAI hoặc Bedrock, IoT, quản lý tài chính hoặc chẩn đoán sâu bệnh.
+* Định lượng chính xác nước tưới, độ ẩm đất hoặc thay thế chuyên gia nông học.
+* Đăng ký tài khoản công khai qua Cognito, đăng ký email tự do.
+* Hạ tầng production quy mô lớn hoặc cam kết SLA, môi trường INT phục vụ thử nghiệm và đánh giá.
 
-- **Đầy đủ:** gồm cả chi phí không tiền mặt (công gia đình quy đổi, khấu hao).
-- **Tiền mặt:** chỉ gồm khoản `CASH`.
+#### 3.3. Lộ trình đưa vào vận hành thử nghiệm
 
-**Trạng thái kết quả:** `INCOMPLETE` (kèm `missingReasons[]`), `PROJECTABLE`, `FINAL`.
+1. Chốt hợp đồng dữ liệu và hạ tầng DEV.
+2. Triển khai Notification Base và Data Collection, cung cấp output và parameter cho phân hệ phân tích.
+3. Tích hợp phân hệ phân tích cùng Web/API và Notification Worker theo phụ thuộc giữa các stack.
+4. Bật lịch và thông báo có kiểm soát, kiểm thử E2E và giám sát.
+5. Công bố Dashboard phục vụ Demo, lưu minh chứng trước khi thu hồi tài nguyên hết sử dụng.
 
-Ví dụ lý do thiếu: `CATEGORY_UNKNOWN`, `ESTIMATE_MISSING`, `ESTIMATE_STALE`, `EXPECTED_YIELD_MISSING`, `EXPECTED_YIELD_BELOW_HARVESTED`.
+### 4. Dự toán chi phí AWS theo dịch vụ
 
-### Ví dụ kiểm thử chuẩn (số giả định)
+Dự toán sử dụng kịch bản 30 ngày tại Region Singapore với tải giả định 50.000 lượt gọi HTTP API và 1.000 email mỗi tháng.
 
-Diện tích 2 ha, vụ đang mở. Đơn vị triệu đồng.
+| Hạng mục | Khối lượng giả định mỗi tháng | Dự toán tham chiếu USD |
+| --- | --- | --- |
+| EventBridge Scheduler | 4.770 lượt kích hoạt | 0 nếu còn hạn mức miễn phí |
+| AWS Lambda thu thập dữ liệu | 1.860 request, 4.650 GB-s | 0,0779 |
+| AWS Lambda phân tích | 12.390 request, 18.585 GB-s | 0,3122 |
+| AWS Lambda Web và API | 50.000 request, 1.875 GB-s | 0,0413 |
+| AWS Lambda thông báo | 1.500 request, 375 GB-s | 0,0066 |
+| HTTP API | 50.000 request | 0,0625 |
+| Amazon SES Essentials | 1.000 email | 0,1600 |
+| DynamoDB và Streams | RRU/WRU, lưu trữ, đọc stream chịu phí | Đo lường thực tế |
+| SQS và DLQ | Send, receive, delete, polling, retry | Đo lường thực tế |
+| S3 và CloudFront | Lưu trữ, request, truyền dữ liệu | Đo lường thực tế |
+| CloudWatch và SNS | Log ingest, retention, alarm, metric, thông báo | Đo lường thực tế |
+| DEV và các chi phí khác | Tách riêng khỏi INT, cộng vào chi phí tài khoản | Đo lường thực tế |
 
-| Khoản | Đã chi | Còn lại |
-| --- | ---: | ---: |
-| Phân bón | 40 | 0 |
-| Tưới | 8 | 0 |
-| Thuốc | 4 | 0 |
-| Công thuê | 10 | 18 |
-| Công gia đình (30 ngày × 300.000 đ) | 9 | 0 |
-| Vận chuyển, sơ chế | 2 | 4 |
-| Khác, trả bằng tiền | 3 | 0 |
-| Khấu hao (không tiền mặt) | 4 | 0 |
-| **Tổng** | **80** | **22** |
+Cơ sở lượt chạy: thu thập thời tiết hiện tại 1.440, dự báo 240, giá 120, lịch sử và đánh giá dự báo 60, tick phân tích 2.880, bản tin ngày 30, cùng phần xử lý sự kiện từ Streams.
 
-Sản lượng nhân dự kiến cả vụ là 6.000 kg, đã hái 2.000 kg.
+Tổng tải Lambda dự kiến là 65.750 request và 25.485 GB-s mỗi tháng. Áp dụng đơn giá tham chiếu tại Singapore cho Lambda x86, HTTP API và Amazon SES Essentials, phần chi phí có đủ dữ liệu đầu vào ước tính khoảng 0,66 USD mỗi tháng trước khi khấu trừ hạn mức miễn phí và chưa bao gồm các hạng mục đo lường thực tế, truyền dữ liệu, phụ phí và thuế.
 
-- Chi phí đã ghi nhận: 40 triệu đồng/ha.
-- Giá hòa vốn dự kiến đầy đủ: 102.000.000 / 6.000 = **17.000 đ/kg**.
-- Giá hòa vốn dự kiến tiền mặt: 89.000.000 / 6.000 ≈ **14.833 đ/kg**.
-- Cách tính sai cần có test chặn: 102.000.000 / 2.000 = 51.000 đ/kg.
+### 5. Thành viên dự án
 
-Các số này chỉ để kiểm thử công thức, không đại diện chi phí thực tế tại Đắk Lắk.
+| Thành viên | Phân hệ | Nhiệm vụ chính |
+| --- | --- | --- |
+| Thành viên 1 | Data Collection & Storage | Thu thập nguồn, chuẩn hóa, DynamoDB SourceData, Scheduler, Data Contract, giám sát nguồn, triển khai DEV và INT. |
+| Thành viên 2 | Analytics | Phân tích, Configuration và RegionalInsights, dữ liệu đầu ra, sự kiện, Outbox và tích hợp. |
+| Thành viên 3 | Web & API | HTTP API, Lambda backend, Dashboard, S3 và CloudFront, kiểm tra truy xuất. |
+| Thành viên 4 | Notification | Queue và DLQ, worker, Amazon SES, xử lý gửi lỗi, gửi trùng và tổng hợp dự toán. |
 
-**So với giá tham chiếu:** chênh lệch `giá tham chiếu − giá hòa vốn` được tính lúc đọc, từ kết quả hòa vốn và giá mới nhất, kèm ngày và nguồn giá. Giá thay đổi không làm đổi giá hòa vốn. Giao diện gọi đây là **chênh lệch tham khảo**, không gọi là lãi, vì giá bán thực nhận còn phụ thuộc chất lượng, độ ẩm và người mua.
+Bốn thành viên phát triển độc lập, trao đổi về hợp đồng dữ liệu, cấu hình tích hợp và phối hợp kiểm thử.
 
----
+### 6. Nguồn lực, ngân sách và rủi ro
 
-## 6. Benchmark
+#### 6.1. Nguồn lực và quản lý chi phí
 
-### 6.1. So sánh cái gì
-
-- Chỉ dùng vụ **`CLOSED`** có kết quả `FINAL`.
-- Nhóm so sánh: cùng `coopId`, `regionId`, `seasonId`; mỗi `memberId` tính một lần.
-- Hai chỉ số: **chi phí đầy đủ trên ha** và **giá hòa vốn đầy đủ trên kg**.
-- Khi vụ hiện tại còn mở, giao diện chỉ cho xem benchmark **vụ trước để tham khảo**, có ghi rõ năm vụ. Không xếp hạng số liệu dự kiến.
-
-MVP chưa tách theo tuổi cây, mật độ hay trồng xen. Chi phí thấp hơn **không đồng nghĩa canh tác tốt hơn**, nên giao diện không dùng các nhãn như "lãng phí" hay "tiết kiệm nhất".
-
-### 6.2. Giảm nguy cơ nhận diện
-
-| Số hộ hợp lệ | Công bố cho nông dân |
+| Nguồn lực | Kế hoạch |
 | --- | --- |
-| N < 10 | Không công bố |
-| 10 ≤ N < 20 | Khoảng chứa p50 |
-| N ≥ 20 | Khoảng chứa p25, p50, p75 |
+| Thành viên | 4 thành viên trong 4 tuần. |
+| Hạ tầng | Tài khoản AWS được cấp quyền, môi trường DEV và INT tại Singapore, GitHub, SAM CLI và AWS CLI. |
+| Ngân sách | Mục tiêu 10 USD mỗi tháng cấp tài khoản, cảnh báo tại 50%, 80% và 100%. |
+| Kiểm soát | Serverless và on-demand, giảm thao tác thừa, kiểm soát TTL và retention, tắt DEV khi không dùng, chỉ thu hồi INT sau đánh giá. |
 
-- Chỉ công bố **khoảng giá trị**, không công bố giá trị chính xác. Cấu hình demo: bậc 5.000.000 đ/ha và 2.000 đ/kg.
-- Phân vị dùng nội suy tuyến tính. Khoảng được xác định theo `[floor(x / bậc) × bậc, cận dưới + bậc)`.
-- Hộ chỉ thấy số của mình nằm **dưới, trong hay trên** khoảng chứa trung vị. Không hiện phần trăm chênh lệch chính xác.
-- Cán bộ HTX chủ động công bố **một bản cố định** cho mỗi nhóm và vụ, khi đã chốt danh sách. Hệ thống không tự tính lại. Nếu phát hiện sai, bản đó bị thu hồi và không công bố lại cho cùng nhóm, vụ trong MVP.
-- Không công bố số hộ chính xác, chỉ ghi mức "từ 10" hoặc "từ 20".
+AWS Budgets cung cấp cảnh báo theo dõi, không phải mức trần tự động ngắt dịch vụ.
 
-**Giới hạn:** các biện pháp này làm giảm nhưng **không bảo đảm ẩn danh**. Ví dụ, với N = 11, p50 nội suy tuyến tính đúng bằng số của một hộ; với N = 21, cả ba phân vị đều trùng số của một hộ cụ thể. Khoảng giá trị che bớt con số nhưng không loại hết khả năng suy đoán, nhất là khi người xem biết rõ các hộ khác. Cán bộ HTX có quyền xem dữ liệu từng hộ, và điều này phải được nói rõ khi thu thập sự đồng ý.
+#### 6.2. Rủi ro và giảm thiểu
 
----
-
-## 7. Giá, thời tiết và cảnh báo
-
-### 7.1. Giá
-
-Đề xuất chưa xác định được nguồn giá nội địa nào vừa ổn định vừa được phép lấy tự động. Vì vậy cán bộ HTX **import CSV/JSON**. Mỗi HTX có chuỗi giá riêng, để dữ liệu của HTX này không ảnh hưởng HTX khác.
-
-- Trường bắt buộc: `priceDate`, `price`, `unit=VND/kg`, `commodity=ROBUSTA_GREEN`, `sourceName`, `sourceRef`.
-- Chế độ `BACKFILL` nạp lịch sử và **không bao giờ gửi cảnh báo**. Chế độ `LIVE` nhận một quan sát mới.
-- Mỗi ngày có một giá hiện hành. Sửa giá tạo bản sửa đổi có lịch sử và không gửi cảnh báo.
-- Dữ liệu cũ không được ghi đè dữ liệu mới.
-- Giá quá 2 ngày được gắn `STALE` (cấu hình được).
-- **Dải biến động 60 ngày:** `MA60 ± 1 độ lệch chuẩn mẫu` trên các quan sát trong 60 ngày lịch gần nhất. Cần ít nhất 40 quan sát, nếu không thì `UNAVAILABLE`. Đây là thống kê mô tả, không phải dự báo hay lời khuyên.
-
-Stack `-fixture` có chuỗi giá mô phỏng và hiện nhãn **DỮ LIỆU MÔ PHỎNG**.
-
-### 7.2. Thời tiết
-
-Open-Meteo cung cấp mưa và ET0 theo cụm, lấy 4 lần mỗi ngày. Dữ liệu **chỉ để hiển thị**, không tham gia công thức hay cảnh báo. Khi nguồn lỗi, hệ thống giữ bản hợp lệ gần nhất và gắn `STALE`.
-
-Giao diện ghi nguồn theo CC BY 4.0. [Gói miễn phí chỉ dành cho mục đích phi thương mại](https://open-meteo.com/en/terms); nhóm dùng cho lab học thuật. Triển khai thương mại phải xem lại giấy phép và chi phí.
-
-### 7.3. Quy tắc cảnh báo
-
-Email được tạo khi **đủ tất cả** điều kiện:
-
-1. Quan sát giá `LIVE` mới, có `priceDate` mới hơn giá hiện hành, và còn `FRESH`.
-2. Giá trước thấp hơn mục tiêu, giá mới bằng hoặc cao hơn mục tiêu.
-3. Giá trước cũng cách giá mới không quá số ngày cấu hình (mặc định 7).
-4. Hộ đã liên kết tài khoản và đang `optIn`.
-
-Giá tiếp tục nằm trên mục tiêu thì không gửi lại. Quan sát đầu tiên không gửi. Đặt mục tiêu thấp hơn giá hiện tại thì giao diện báo "đã đạt" và không gửi email. Khóa chống trùng là `memberId + seriesId + priceDate + targetVersion`.
-
-Email gồm giá, ngày, nguồn, mục tiêu, và giá hòa vốn nếu đủ điều kiện (nếu không thì ghi còn thiếu gì).
-
----
-
-## 8. Kiến trúc AWS
-
-![Kiến trúc tổng thể AgriPulse v3.2 trên AWS](/images/2-Proposal/AgriPulse_v3.2_AWS_Architecture.png)
-
-[Sơ đồ draw.io có thể chỉnh sửa](/images/2-Proposal/AgriPulse_v3.2_AWS_Architecture.drawio)
-
-Sơ đồ phân biệt lớp phân phối toàn cầu và AWS Region Singapore. Các luồng chính gồm tính giá hòa vốn theo vụ, công bố benchmark, cảnh báo vượt giá mục tiêu và thu thập thời tiết để hiển thị. Hai DynamoDB Streams thuộc hai bảng khác nhau. Các nút PRICE và WEATHER biểu diễn hai loại khóa trong cùng bảng SignalSnapshots.
-
-```
-[Web React] ── CloudFront + S3 (OAC)
-     └─ HTTPS + JWT ─► API Gateway HTTP API ─► Lambda API (members / ledger / prices / insights)
-
-(A) Tính giá hòa vốn
-API ghi sự kiện + tăng inputVersion (một transaction: FarmEvents + CropSeasons)
-CropSeasons ─ Stream ─► EconomicsEngine ─► FarmInsights
-
-(B) Cảnh báo giá
-IngestPrices ─► PriceSeries + SignalSnapshots
-SignalSnapshots (khóa PRICE#<coopId>#<seriesId>) ─ Stream ─► AlertEvaluator (kiểm tra LIVE & !isCorrection)
-AlertEvaluator ─► EventBridge bus [PriceTargetCrossed] ─► Dispatcher
-Dispatcher ─► DeliveryLogs ─► SQS FIFO (1 MessageGroupId) ─► Notifier ─► SES
-
-(C) Benchmark
-POST /coop/benchmarks/publish ─► BenchmarkEngine ─► CoopBenchmarks
-
-(D) Thời tiết (chỉ hiển thị)
-EventBridge Scheduler ─► IngestWeather ─► SignalSnapshots + S3
-
-Lỗi (A), (B-stream), EventBridge, Lambda async ─► Standard Ops DLQ
-Lỗi worker email ─► FIFO Email DLQ
-CloudWatch Alarms ─► SNS email
-```
-
-### 8.1. Tính lại an toàn
-
-- Mọi thay đổi ảnh hưởng đến kết quả đều tăng `CropSeasons.inputVersion` trong cùng transaction. Vì vậy chỉ cần một stream để kích hoạt tính lại.
-- `EconomicsEngine` đọc lại toàn bộ sự kiện của vụ bằng truy vấn nhất quán mạnh, trên bảng chính. Nếu `inputVersion` thay đổi trong lúc đọc thì thử lại.
-- Kết quả chỉ được ghi khi không cũ hơn phiên bản đang lưu. Chạy lại nhiều lần cho cùng kết quả.
-- API trả cả hai phiên bản. Nếu `FarmInsights` đi sau `CropSeasons`, giao diện hiện "đang tính lại".
-- Giá thay đổi không tính lại `FarmInsights` (xem mục 5).
-
-### 8.2. Xử lý lỗi stream
-
-Hai event source mapping đặt `MaximumRetryAttempts=3`, `BisectBatchOnFunctionError=true`, `OnFailure` trỏ về Ops DLQ. Với đích SQS, [bản ghi lỗi chỉ chứa metadata](https://docs.aws.amazon.com/lambda/latest/dg/services-dynamodb-errors.html), không chứa dữ liệu stream.
-
-| Luồng lỗi | Runbook |
+| Rủi ro | Phương án giảm thiểu |
 | --- | --- |
-| Giá hòa vốn | Chạy `recompute_all`, tính lại từ bảng chính. Không phụ thuộc stream còn dữ liệu hay không |
-| Cảnh báo giá | Chạy `replay_price --date` từ `PriceSeries`, dùng cùng khóa chống trùng. Cảnh báo đã quá hạn theo quy tắc `FRESH` thì không gửi |
+| Thay đổi cấu trúc trang giá hoặc điều khoản | Kiểm tra quyền khai thác, kiểm tra dữ liệu đầu vào và dùng nguồn CSV hợp lệ khi phù hợp. |
+| API thời tiết lỗi, thiếu hoặc cũ | Retry giới hạn, giữ bản hợp lệ gần nhất, hiển thị độ mới và hạn chế lời khuyên nhạy cảm. |
+| Thiếu dữ liệu lịch sử hoặc sai lệch theo vườn | Không công bố chỉ số khi thiếu mẫu, ghi rõ phạm vi điểm đại diện và giới hạn nông học. |
+| Lỗi tích hợp hoặc phát trùng sự kiện | Data Contract ổn định, DEV riêng, kiểm tra retry, idempotency, Outbox và DLQ. |
+| Email lỗi hoặc gửi trùng | Kiểm tra điều kiện người nhận, quota và trạng thái gửi, phân biệt SES chấp nhận với email vào hộp thư. |
+| Quy tắc thiếu căn cứ | Chỉ dùng nội dung đã rà soát, dẫn nguồn, không kê liều hoặc xác định tưới chính xác. |
+| Chi phí tăng hoặc thiếu quyền AWS | Cảnh báo ngân sách, đo mức sử dụng, rà soát IAM và thu hồi tài nguyên hết sử dụng. |
 
-`AlertEvaluator` kiểm tra `FailedEntryCount` của `PutEvents`; có phần tử lỗi thì ném lỗi để thử lại. EventBridge rule có DLQ cho lỗi chuyển sự kiện, còn Lambda gọi bất đồng bộ có on-failure destination.
+### 7. Kiểm tra tổng hợp
 
-### 8.3. Gửi email
+#### 7.1. Tiêu chí kiểm tra
 
-- Mọi message dùng một `MessageGroupId`, `BatchSize=1`, chờ ít nhất 1,1 giây trước mỗi lần gửi. [Mỗi message group chỉ được một instance Lambda xử lý tại một thời điểm](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/fifo-queue-lambda-behavior.html). Nút thắt này là chủ ý cho Sandbox.
-- Lambda timeout 30 giây, visibility timeout 180 giây, `maxReceiveCount=5`. Một message lỗi lặp có thể **chặn hàng đợi khoảng 12–15 phút** trước khi vào DLQ. MVP chấp nhận điều này và đặt cảnh báo theo tuổi của message cũ nhất.
-- `Dispatcher` tạo `DeliveryLogs` bằng ghi có điều kiện. Nếu bản ghi đã tồn tại và còn `PENDING`, nó đẩy lại vào hàng đợi để không mất cảnh báo khi lần trước dừng giữa chừng.
-- `Notifier` kiểm tra lại `optIn`, rồi chuyển `PENDING → SENDING` bằng ghi có điều kiện.
-
-| Tình huống | Xử lý |
+| Tiêu chí | Điều kiện đạt yêu cầu |
 | --- | --- |
-| SES nhận yêu cầu | `ACCEPTED`, lưu `sesMessageId` |
-| SES từ chối rõ ràng, lỗi tạm thời | Trả về `PENDING`, ném lỗi để thử lại |
-| Lỗi vĩnh viễn | `FAILED` |
-| Đã tắt email | `SKIPPED` |
-| Không rõ SES đã nhận hay chưa (timeout, worker dừng khi đang `SENDING`) | `UNKNOWN`, **không tự gửi lại**, phát metric để xử lý tay |
+| Thu thập dữ liệu | Dữ liệu hợp lệ có nguồn, thời gian cập nhật, được lưu đúng Data Contract. |
+| Phân tích dữ liệu | Dữ liệu được xử lý và tạo kết quả tương ứng, không công bố chỉ số khi thiếu mẫu. |
+| Web và API | API trả dữ liệu phù hợp, Dashboard truy xuất và hiển thị đúng. |
+| Thông báo | Sự kiện hợp lệ tạo yêu cầu gửi đến đúng người nhận, kiểm chứng email thực nhận. |
+| Độ tin cậy và bảo mật | Kiểm tra retry, trùng lặp, DLQ và log, xác minh quyền truy cập frontend và backend. |
+| Workshop | Tái lập từ mã nguồn SAM, có minh chứng, Pricing Calculator và quy trình thu hồi. |
 
-Thiết kế ưu tiên tránh gửi trùng, chấp nhận khả năng sót một email phải kiểm tra tay. Nó **không bảo đảm gửi đúng một lần**. `ACCEPTED` chỉ có nghĩa SES đã nhận, không chứng minh email đã tới hộp thư.
+#### 7.2. Quy trình kiểm tra
 
-[SES Sandbox](https://docs.aws.amazon.com/console/ses/sandbox) giới hạn 200 email trong 24 giờ, 1 email mỗi giây, và chỉ gửi tới địa chỉ đã xác minh (hoặc mailbox simulator). Lab chỉ gửi tới hộp thư của thành viên và người thử đã đồng ý.
+* Mỗi thành viên tự kiểm thử trên DEV và chia sẻ template, cấu hình, dữ liệu hoặc giao diện cho nhóm.
+* Nhóm kiểm thử trên INT dựa trên test case, đối chiếu dữ liệu nguồn với API, Dashboard và email thực nhận.
+* Rà soát minh chứng AWS, log, quyền, dự toán chi phí và sơ đồ kiến trúc, sửa lỗi và chạy lại kịch bản chưa đạt.
+* Tổng hợp mã nguồn, tài liệu Workshop song ngữ, sơ đồ và Demo, giữ môi trường INT đến khi hoàn tất đánh giá.
 
----
+### Tài liệu tham khảo
 
-## 9. Dữ liệu và API
-
-### 9.1. Bảng dữ liệu
-
-| Bảng | Khóa | Thuộc tính chính |
-| --- | --- | --- |
-| `Cooperatives` | `coopId` | Đơn giá công gia đình theo vụ, cấu hình bậc benchmark |
-| `CoopMembers` | `memberId`; GSI `coopId + memberId` | `coopId`, `regionId`, `role`, `cognitoSub?`, `optIn`, `priceTarget`, `targetVersion`, email |
-| `AccountLinks` | `cognitoSub` | `memberId`, `coopId`, `role` |
-| `Invites` | `codeHash` | `memberId`, `expiresAt`, `usedAt` |
-| `FarmPlots` | `memberId`, `plotId` | `areaHa`, `geometryType`, `geometry` hoặc khóa S3, `geolocationValid` |
-| `CropSeasons` (Stream) | `memberId`, `seasonId` | `productiveAreaHa`, `expectedGreenYieldKg`, `categories{}`, `status`, `inputVersion` |
-| `FarmEvents` | `memberId`, `seasonId#eventId` | `type`, `amountVnd`, `coffeeSharePct`, `costNature`, `laborDays`, `quantityKg`, `form`, `toGreenRatio`, `ratioSource`, `status`, `supersedesEventId`, `recordedBy` |
-| `FarmInsights` | `memberId`, `seasonId` | Chi phí, hai loại giá hòa vốn, `resultStatus`, `missingReasons[]`, `inputVersion`, `formulaVersion` |
-| `CoopBenchmarks` | `coopId#regionId`, `seasonId` | Mức cỡ mẫu, các khoảng, `publishedAt`, `publishedBy`, `status` |
-| `PriceSeries` | `seriesId`, `priceDate#revision` | Giá, nguồn, `importMode` |
-| `SignalSnapshots` (Stream) | `signalKey` (`PRICE#<coopId>#<seriesId>`, `WEATHER#<coopId>#<regionId>`) | `coopId`, giá trị hiện hành, giá trước, `importMode`, `isCorrection`, dải 60 ngày, độ mới |
-| `DeliveryLogs` | `memberId`, `triggerKey` | `status`, `sesMessageId`, thời điểm, TTL |
-
-S3 private lưu lịch sử thời tiết, file import giá gốc và GeoJSON lớn.
-
-### 9.2. API
-
-| Endpoint | Quyền | Chức năng |
-| --- | --- | --- |
-| `GET /public/signals?coopId&regionId` | Công khai | Giá, dải 60 ngày, thời tiết, nguồn, độ mới. Chỉ HTX bật chia sẻ công khai |
-| `POST /me/claim` | Đã đăng nhập | Dùng mã mời |
-| `GET/PUT /me/profile` | `FARMER` | Chỉ sửa `optIn`, `priceTarget` |
-| `GET/POST /me/plots`, `PUT /me/plots/{id}` | `FARMER` | Thửa đất |
-| `GET/POST /me/seasons`, `PUT /me/seasons/{sid}` | `FARMER` | Diện tích, sản lượng dự kiến, trạng thái nhóm, ước tính |
-| `GET/POST /me/seasons/{sid}/events` | `FARMER` | Xem, thêm sự kiện |
-| `POST /me/seasons/{sid}/events/{eid}/supersede`, `.../cancel` | `FARMER` | Sửa, hủy |
-| `POST /me/seasons/{sid}/close`, `.../reopen` | `FARMER` | Đóng, mở lại vụ |
-| `GET /me/seasons/{sid}/insights`, `.../benchmark` | `FARMER` | Kết quả của mình |
-| `GET /me/deliveries` | `FARMER` | Lịch sử email |
-| `GET/POST /coop/members`, `GET/PUT /coop/members/{mid}` | `COOP_ADMIN` | Quản lý hộ, kể cả `regionId` |
-| `POST /coop/members/{mid}/invite` | `COOP_ADMIN` | Tạo mã mời |
-| `/coop/members/{mid}/plots...`, `/seasons...` | `COOP_ADMIN` | Cùng thao tác như `/me`, dùng chung lớp nghiệp vụ |
-| `PUT /coop/settings` | `COOP_ADMIN` | Đặt đơn giá công gia đình theo vụ (`409` nếu vụ đã có công gia đình) |
-| `POST /coop/prices/import` | `COOP_ADMIN` | Import giá |
-| `POST /coop/benchmarks/publish`, `.../withdraw`, `GET /coop/benchmarks` | `COOP_ADMIN` | Công bố, thu hồi, xem |
-
-Lỗi dùng chung: `400` dữ liệu sai; `401` thiếu hoặc sai token; `403` sai vai trò hoặc khác HTX; `404` không tìm thấy tài nguyên trong phạm vi của người gọi; `409` sai phiên bản, trùng hoặc vụ đã đóng.
-
----
-
-## 10. Bảo mật, dữ liệu cá nhân và EUDR
-
-### 10.1. Kiểm soát truy cập
-
-- Cognito Authorization Code + PKCE; API Gateway xác thực JWT; Lambda kiểm `token_use=access`.
-- Nhóm Cognito xác định vai trò; `memberId` và `coopId` lấy từ `AccountLinks`, **không lấy từ client**.
-- Mọi route `/coop/*` kiểm `caller.coopId == resource.coopId`.
-- API chỉ nhận các trường trong danh sách cho phép.
-- S3 chặn truy cập công khai; CloudFront dùng OAC; mỗi Lambda có IAM role riêng.
-- Log không chứa email, token, tọa độ hay số tiền của hộ.
-
-### 10.2. Dữ liệu cá nhân
-
-Tọa độ vườn, chi phí, sản lượng và email gắn với từng người. [Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 có hiệu lực từ 01/01/2026](https://www.tilleke.com/insights/vietnams-new-personal-data-protection-law-a-closer-look/82/). Nhóm chưa đánh giá pháp lý. Trong lab **chỉ dùng dữ liệu mô phỏng** và email của người đã đồng ý.
-
-Trước khi dùng dữ liệu nông hộ thật phải có: thông báo mục đích và người được xem, cơ chế ghi nhận đồng ý (kể cả khi cán bộ nhập thay), tách đồng ý lưu dữ liệu khỏi đồng ý nhận email, quy trình sửa và xóa, thời hạn lưu, và rà soát của người có chuyên môn pháp lý.
-
-### 10.3. Kiểm tra tọa độ
-
-- Thửa **trên 4 ha** (`areaHa > 4.0`) bắt buộc `Polygon`. Thửa **từ 4 ha trở xuống** được dùng `Point` hoặc `Polygon`. ([ECF](https://www.ecf-coffee.org/european-union-deforestation-regulation-eudr/))
-- MVP kiểm tra: kinh độ, vĩ độ trong miền hợp lệ; theo thứ tự GeoJSON; polygon khép kín, đủ ít nhất 4 vị trí, không tự cắt.
-- Dữ liệu EUDR yêu cầu **ít nhất 6 chữ số thập phân** cho kinh độ và vĩ độ theo Điều 2(28) [Quy định (EU) 2023/1115](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1115). Giữ nguyên chuỗi tọa độ gốc để số 0 ở cuối không bị mất khi kiểm tra.
-- Cờ `geolocationValid` **không có nghĩa là tuân thủ EUDR**. Hệ thống không kiểm tra phá rừng sau 31/12/2020, tính hợp pháp hay hồ sơ thẩm định.
-- [Mốc áp dụng](https://polygon-one.com/en/eudr-current-status): 30/12/2026 với doanh nghiệp vừa và lớn; 30/06/2027 với nhóm siêu nhỏ, nhỏ và cá nhân đủ điều kiện. Cần đối chiếu lại EUR-Lex khi nộp.
-
----
-
-## 11. Vận hành, Well-Architected và chi phí
-
-| Trụ cột | Quyết định | Bằng chứng |
-| --- | --- | --- |
-| Vận hành | AWS SAM; log JSON có `correlationId` được truyền qua bản ghi, sự kiện và message; runbook | Dựng lại stack sạch; diễn tập runbook |
-| Bảo mật | Mục 10 | Bộ test phân quyền |
-| Độ tin cậy | Transaction, ghi có điều kiện, tính lại lặp được, 2 DLQ | Test lỗi và phục hồi |
-| Hiệu năng | Đọc kết quả tính sẵn theo khóa, tránh scan khi mở trang | `p95 ≤ 1s`, không lỗi 5xx trong 100 request cho mỗi API chính (`GET /public/signals`, `GET /me/seasons/{sid}/insights`, `POST /me/seasons/{sid}/events`) |
-| Chi phí | Serverless on-demand; không EC2, RDS, NAT Gateway; log giữ 7 ngày | Calculator CSV, Budgets |
-| Bền vững | Lấy thời tiết theo cụm; chỉ tính khi dữ liệu đổi hoặc khi công bố | Cấu hình lịch |
-
-**5 alarm:** (1) Ops DLQ có message; (2) Email DLQ có message; (3) lỗi `EconomicsEngine` hoặc `AlertEvaluator`; (4) email `FAILED` hoặc `UNKNOWN`; (5) tuổi của message cũ nhất trong hàng đợi email.
-
-**Chi phí:** đề xuất chưa công bố con số hằng tháng hay chi phí mỗi hộ vì chưa lập bảng tính. TV4 sẽ lập AWS Pricing Calculator cho `ap-southeast-1`, xuất `AgriPulse_v3.2_AWS_Pricing_Calculator.csv`, ghi rõ giả định số hộ, request, email, dung lượng log và lịch chạy, rồi tính hai quy mô 100 và 300 hộ. Quy mô gửi thật tới nông dân cần SES Production Access. Chi phí vận hành, hỗ trợ người dùng và giấy phép dữ liệu ngoài AWS được liệt kê riêng. Bảng dự toán của v2 là tài liệu lịch sử. Đề xuất này sử dụng bảng dự toán riêng theo tải v3.2.
-
-Lab đặt AWS Budgets 5 USD/tháng, cảnh báo ở 50% và 100%. Đây là ngưỡng cảnh báo, không phải giới hạn chi tiêu và không phải dự toán.
-
-**Clean-up:** tắt lịch và event source mapping → làm trống các S3 bucket (gồm cả version) → `sam delete` → xóa tài nguyên ngoài stack (SES identity, Budgets, bucket deploy) → kiểm tra log group, tài nguyên còn lại và Billing.
-
----
-
-## 12. Phân công và lộ trình
-
-| Thành viên | Phụ trách | Test và tài liệu | Kiểm tra chéo |
-| --- | --- | --- | --- |
-| **TV1** Dữ liệu ngoài, cảnh báo, địa lý | Import giá và giao diện import, dải 60 ngày, thời tiết, trang công khai, `AlertEvaluator`, bộ kiểm tra GeoJSON | Quy tắc vượt ngưỡng, backfill, `STALE`, GeoJSON | Phân hệ TV3 |
-| **TV2** Danh tính, sổ cái, web | Cognito, phân quyền, hộ, mã mời, API thửa/vụ/sự kiện, portal | 401/403/404/409, liên kết tài khoản, sửa và hủy | Phân hệ TV1 |
-| **TV3** Kinh tế, benchmark | Công thức, `EconomicsEngine`, `BenchmarkEngine`, giao diện kết quả, seed, `recompute_all` | Ví dụ chuẩn, độ đầy đủ, phân vị, ngưỡng công bố | Phân hệ TV4 |
-| **TV4** Gửi tin, IaC, vận hành | SAM, IAM, EventBridge, SQS, SES, DLQ, giám sát, Calculator, clean-up | Chống trùng, lỗi, alarm, tái lập stack | Phân hệ TV2 |
-
-Mỗi người viết phần Workshop của phân hệ mình. TV4 ghép nối, không viết thay. Theo bản đề xuất trước, mỗi thành viên vẫn tự hoàn thiện nhật ký Week 1–12, 3 blog, 3 sự kiện check-in và tự đánh giá (cần đối chiếu quy định).
-
-| Tuần | Việc chính | Điều kiện hoàn thành |
-| --- | --- | --- |
-| **1** | Chốt mô hình vụ, bảng, API, hợp đồng sự kiện; SAM skeleton; công thức và quy tắc công bố | Ví dụ chuẩn và test ẩn danh đạt; stack `-fixture` deploy được; Cognito đăng nhập được; đã gửi yêu cầu xác minh SES |
-| **2** | Hai luồng đầu-cuối: nhập liệu → hòa vốn; import giá → email | Demo được trên AWS; nhận email thật ở hộp thư đã xác minh |
-| **3** | Đóng vụ, benchmark, GeoJSON, phân quyền, lỗi và phục hồi, đo `p95`. **Đóng băng tính năng cuối tuần** | Ma trận nghiệm thu đạt; có ảnh log, metric, alarm |
-| **4** | Calculator, thành viên khác dựng lại từ Lab Guide, clean-up, sơ đồ AWS tự vẽ, video, Hugo Việt/Anh | Dựng và xóa sạch thành công; đủ hồ sơ nộp |
-
-**Rủi ro chính**
-
-| Rủi ro | Ứng phó |
-| --- | --- |
-| Thời gian thực ít hơn 4 tuần | Xác nhận hạn trước; ưu tiên theo thứ tự: sổ cái và hòa vốn → phân quyền → email và giám sát → benchmark → thời tiết |
-| API và web dồn vào TV2 | Chốt hợp đồng API tuần 1; TV1 và TV3 tự làm giao diện phần mình |
-| Không có HTX đối tác | Ghi rõ là bản mẫu kỹ thuật, không tuyên bố nhu cầu hay hiệu quả đã được kiểm chứng |
-| Nhập liệu nặng, người dùng bỏ | Cho nhập thay; khi có người dùng thử, đo thời gian nhập và tỷ lệ đóng vụ đủ dữ liệu |
-| SES xác minh hoặc gửi lỗi | Xác minh từ tuần 1; dùng mailbox simulator cho kiểm thử |
-
----
-
-## 13. Nghiệm thu
-
-Tối thiểu 30 unit test cho cả nhóm, trong đó ít nhất 20 test cho công thức và benchmark. Số lượng không thay thế các tình huống bắt buộc dưới đây.
-
-| # | Tình huống | Kết quả mong đợi |
-| --- | --- | --- |
-| E1 | Dữ liệu ví dụ chuẩn | 40.000.000 đ/ha; 17.000 đ/kg đầy đủ; ≈14.833 đ/kg tiền mặt; `PROJECTABLE` |
-| E2 | Một nhóm `UNKNOWN` | `INCOMPLETE`, không hiện giá hòa vốn |
-| E3 | Thêm tiền công sau khi xác nhận ước tính | `ESTIMATE_STALE`, không cộng ước tính cũ |
-| E4 | 1.000 kg quả tươi, tỷ lệ demo 0,22 | 220 kg nhân trong `-fixture`; `-live` từ chối `DEMO_DEFAULT` |
-| E5 | Đóng vụ khi còn nhóm chưa đủ | Bị chặn |
-| E6 | Sửa, hủy, gửi lặp cùng `Idempotency-Key` | Không tính đôi; còn lịch sử |
-| B1 | N = 9, 10, 19, 20 | Không công bố / chỉ khoảng p50 / chỉ khoảng p50 / đủ ba khoảng |
-| B2 | Có vụ đang mở trong nhóm | Không được tính |
-| B3 | API cho nông dân | Không trả giá trị phân vị chính xác hay N chính xác |
-| P1 | Giá đi từ dưới lên trên mục tiêu | Một cảnh báo |
-| P2 | Giá vẫn trên mục tiêu; import backfill; sửa giá; quan sát đầu tiên | Không cảnh báo |
-| S1 | Nông dân gọi `/coop/*`; cán bộ HTX A gọi dữ liệu HTX B | `403` |
-| S2 | Gửi kèm `role`, `coopId`, `memberId`, `regionId` ở `/me/profile` | Bị từ chối, dữ liệu không đổi |
-| S3 | Nông dân dùng ID sự kiện của hộ khác | `404` |
-| S4 | Mã mời hết hạn, đã dùng, hoặc hai yêu cầu cùng lúc | Chỉ tối đa một liên kết |
-| S5 | Thiếu hoặc sai JWT; mở thẳng S3 | `401`; `403` |
-| G1 | 4,0 ha dùng Point; 4,01 ha dùng Point | Hợp lệ; `400` |
-| G2 | Polygon hở hoặc tự cắt | `400` |
-| G3 | Tọa độ dưới 6 chữ số thập phân (`"12.66500"`) vs 6 chữ số có số `0` cuối (`"12.665000"`) | `400` / hợp lệ và giữ nguyên chuỗi gốc |
-| R1 | Làm lỗi `EconomicsEngine` | Vào Ops DLQ, alarm bật; sửa lỗi rồi `recompute_all` ra kết quả đúng |
-| R2 | Làm lỗi `Notifier` | Vào Email DLQ, alarm bật, SNS gửi email |
-| R3 | Giao lại cùng message; worker dừng khi `SENDING` | Không gửi lại tự động; trường hợp sau thành `UNKNOWN` |
-| O1 | Dựng stack mới và clean-up | Thành công theo Lab Guide, do người không viết template thực hiện |
-
----
-
-## 14. Kịch bản demo (5–6 phút)
-
-Toàn bộ dùng dữ liệu mô phỏng. Vụ `2025-26` đã đóng để minh họa benchmark; vụ `2026-27` đang mở để minh họa dự báo.
-
-1. **Nhập thay (60 giây):** cán bộ HTX tạo hoặc mở một hộ, thấy kết quả `INCOMPLETE` và lý do thiếu.
-2. **Hoàn thiện dữ liệu (90 giây):** bổ sung trạng thái và ước tính, thấy giá hòa vốn dự kiến. Thêm một khoản công, thấy ước tính cũ hết hiệu lực.
-3. **Benchmark (60 giây):** công bố vụ trước cho cụm đủ 20 hộ; mở cụm có 10–19 hộ để thấy chỉ còn khoảng trung vị.
-4. **Cảnh báo (60 giây):** import giá `LIVE` vượt mục tiêu, nhận email. Import giá tiếp theo vẫn trên mục tiêu, không có email mới.
-5. **Bảo mật và vận hành (60 giây):** một request chéo HTX bị `403`; xem log theo `correlationId`, alarm và DLQ từ lần test lỗi đã ghi lại.
-
-**Bộ seed:** 60 hộ, 30 hộ mỗi cụm. Với vụ `2025-26`, cụm Krông Pắk có 24 hộ đã đóng vụ và 6 hộ thiếu dữ liệu; cụm Cư M’gar có 14 hộ đã đóng và 16 hộ thiếu. Trường hợp N < 10 được kiểm bằng unit test. Số liệu do script sinh, ghi rõ giả định và seed ngẫu nhiên, và **không được trình bày như số liệu khảo sát**.
-
----
-
-## 15. Cơ sở tham khảo và giới hạn
-
-| Nguồn | Dùng để nói | Không dùng để nói |
-| --- | --- | --- |
-| [Byrareddy và cs. (2019), *Agronomy*](https://agris.fao.org/search/es/records/65de65b6b766d82b18fd48b0), DOI `10.3390/agronomy9090499` (tóm tắt) | Nông dân trong khảo sát tại Việt Nam bón phân hóa học mất cân đối, cao hơn khuyến cáo | Định mức cho từng vườn |
-| [Byrareddy và cs. (2020), *Agricultural Water Management*](https://research.usq.edu.au/item/q5w02/win-win-improved-irrigation-management-saves-water-and-increases-yield-for-robusta-coffee-farms-in-vietnam), DOI `10.1016/j.agwat.2020.106350` | Trong năm mưa trung bình, lượng tưới có thể giảm 300–590 m³/ha/năm so với hiện trạng mà vẫn đạt trên 3.000 kg/ha | Lịch tưới hay cảnh báo cho từng vườn |
-| [Fabregas, Kremer & Schilbach (2019), *Science*](https://pubmed.ncbi.nlm.nih.gov/31831641/), DOI `10.1126/science.aay3038` (tóm tắt) | Các méo mó của thị trường thông tin hạn chế khả năng đạt quy mô tối ưu xã hội nếu chỉ làm thương mại; hỗ trợ công có vai trò rõ ràng | Chứng minh mô hình HTX bền vững |
-| [Nguyen và cs. (2023), ThIRST](https://www.frontiersin.org/journals/sustainable-food-systems/articles/10.3389/fsufs.2023.1267388/full) | Cần hướng dẫn trực tiếp tại vườn; đồng thiết kế giúp tăng niềm tin. Trong 237 hộ khảo sát cuối kỳ, 48 hộ ban đầu đã cài ứng dụng và 10 hộ cho biết còn giữ | Chứng minh nhập thay sẽ tăng tỷ lệ sử dụng |
-
-Hai nghiên cứu của Byrareddy chỉ cho thấy phân bón và nước đáng được theo dõi. Chúng không đo tỷ trọng của hai khoản này trong giá thành và không kiểm chứng công cụ so sánh chi phí. **Nhập thay, mô hình qua HTX và lợi ích của benchmark là giả thuyết thiết kế của nhóm**, cần kiểm chứng bằng người dùng thật.
-
-Khi có HTX đối tác, nhóm cần hỏi: dữ liệu chi phí hiện được ghi thế nào; ai nhập và mất bao lâu; HTX và hộ dùng giá hòa vốn để quyết định gì; ai được xem dữ liệu; ai chịu chi phí.
-
----
-
-## 16. Cấu trúc repo và sản phẩm nộp
-
-```text
-agripulse/
-├── infra/            # SAM template, tham số -fixture / -live
-├── backend/
-│   ├── signals/      # TV1: giá, thời tiết, cảnh báo, GeoJSON
-│   ├── ledger/       # TV2: hộ, liên kết, vụ, sự kiện
-│   ├── analytics/    # TV3: công thức, benchmark
-│   └── delivery/     # TV4: dispatcher, notifier
-├── web/              # Portal React
-├── fixtures/         # Seed 60 hộ, chuỗi giá, ca lỗi
-├── scripts/          # seed, recompute_all, replay_price, smoke test, clean-up
-├── tests/
-├── docs/             # Sơ đồ draw.io, Calculator CSV, runbook
-└── workshop/         # Hugo Việt/Anh
-```
-
-Sản phẩm nộp: repository, Workshop Hugo song ngữ, sơ đồ kiến trúc tự vẽ bằng AWS Architecture Icons, Calculator CSV, bằng chứng kiểm thử và clean-up, slide và video demo.
-
----
-
-## Phụ lục: Thay đổi chính so với v3.1
-
-| Vấn đề | v3.2 |
-| --- | --- |
-| Benchmark giữa vụ mâu thuẫn với điều kiện đủ dữ liệu | Chỉ so vụ đã đóng |
-| Chưa định nghĩa dữ liệu đầy đủ | Trạng thái theo từng nhóm và điều kiện đóng vụ |
-| Mẫu số và chi phí còn lại dễ sai | Dùng sản lượng cả vụ; ước tính tự hết hiệu lực |
-| Thiếu hồ sơ vụ | Thêm `CropSeasons`, một stream theo phiên bản |
-| Công gia đình làm lệch so sánh | Quy đổi theo đơn giá chung của HTX |
-| Giá thay đổi kích hoạt tính lại hòa vốn | Giá chỉ đi vào cảnh báo; chênh lệch tính lúc đọc |
-| Cảnh báo có thể lặp | Chỉ gửi khi vượt từ dưới lên |
-| Ẩn danh | Công bố khoảng, bản cố định, nêu rủi ro còn lại |
-| Liên kết tài khoản | Mã mời một lần và bảng liên kết duy nhất |
-| Hồ sơ thiếu | Khôi phục dữ liệu, API, Well-Architected, nghiệm thu, demo, repo |
+1. [AgriPulse integration repository](https://github.com/TrieuHieu842/AWS-AgriPulse/tree/integration/agripulse)
+2. [Chocaphe.vn - Giá cà phê nội địa](https://chocaphe.vn/)
+3. [Open-Meteo Forecast](https://open-meteo.com/en/docs), [Historical Weather](https://open-meteo.com/en/docs/historical-weather-api), [Previous Runs](https://open-meteo.com/en/docs/previous-runs-api)
+4. [WASI - Quy trình quản lý cây trồng tổng hợp ICM cho cà phê vối](https://wasi.org.vn/quy-trinh-quan-ly-cay-trong-tong-hop-icm-cho-ca-phe-voi-giai-doan-kinh-doanh/)
+5. [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
+6. [AWS SAM Developer Guide](https://docs.aws.amazon.com/serverless-application-model/)
+7. [AWS Pricing Calculator](https://calculator.aws/), [Lambda pricing](https://aws.amazon.com/lambda/pricing/), [API Gateway pricing](https://aws.amazon.com/api-gateway/pricing/), [SES pricing](https://aws.amazon.com/ses/pricing/), [EventBridge pricing](https://aws.amazon.com/eventbridge/pricing/)

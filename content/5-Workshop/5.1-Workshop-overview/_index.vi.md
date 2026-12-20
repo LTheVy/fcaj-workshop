@@ -20,7 +20,7 @@ Tại Tây Nguyên, quyết định thu hoạch, phơi sấy, phun thuốc hoặ
 
 Toàn bộ hệ thống được triển khai bằng **AWS SAM (Serverless Application Model)** tại Region `ap-southeast-1` (Singapore):
 
-![AgriPulse AWS Architecture](/images/5-Workshop/5.1-Workshop-overview/architecture.jpg)
+![AgriPulse AWS Architecture](/images/architecture/AgriPulse.png)
 
 #### Luồng dữ liệu đầu – cuối (End-to-End Flow)
 

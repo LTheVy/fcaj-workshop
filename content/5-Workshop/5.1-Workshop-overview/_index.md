@@ -20,7 +20,7 @@ In Vietnam's Central Highlands, decisions on harvesting, drying, spraying, or su
 
 All 4 modules are defined and deployed via **AWS SAM (Serverless Application Model)** in `ap-southeast-1` (Singapore):
 
-![AgriPulse AWS Architecture](/images/5-Workshop/5.1-Workshop-overview/architecture.jpg)
+![AgriPulse AWS Architecture](/images/architecture/AgriPulse.png)
 
 #### End-to-End Data Flow
 
