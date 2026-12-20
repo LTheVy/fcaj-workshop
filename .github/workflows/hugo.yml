@@ -14,14 +14,15 @@ jobs:
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@v4
         with:
-          submodules: false
+          submodules: true # tải theme hugo-theme-learn (submodule)
+          fetch-depth: 0
 
       - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v3.3.0
+        uses: peaceiris/actions-hugo@v2
         with:
-          hugo-version: "0.171.0"
+          hugo-version: "0.134.3"
           extended: true
 
       - name: Build website
