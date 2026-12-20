@@ -1,126 +1,77 @@
 ---
-title: "Event 1"
-date: 2024-01-01
-weight: 1
+title: "Event 3"
+date: 2026-12-19
+weight: 3
 chapter: false
-pre: " <b> 4.1. </b> "
+pre: " <b> 4.3. </b> "
 ---
 
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy it verbatim** into your report, including this warning.
-{{% /notice %}}
+# Event Report: “The Software Factory: What It Means for the Next Generation”
 
-# Summary Report: “GenAI-powered App-DB Modernization workshop”
+### 1. General Information
 
-### Event Objectives
+- **Event:** The Software Factory: What It Means for the Next Generation
+- **Format:** Offline program with five sessions
+- **Time:** 09:00–12:00, December 19, 2026
+- **Venue:** Bitexco Financial Tower, Ho Chi Minh City
+- **Role:** Participant
 
-- Share best practices in modern application design
-- Introduce Domain-Driven Design (DDD) and event-driven architecture
-- Provide guidance on selecting the right compute services
-- Present AI tools to support the development lifecycle
+### 2. Event Objectives
 
-### Speakers
+- Understand the shift from traditional programming to AI-assisted development and AI agents.
+- Learn how a Software Factory organizes agents, orchestration, context and quality checks.
+- Evaluate the potential and limitations of highly automated software production and the continuing role of human oversight.
+- Identify the skills future software engineers need beyond programming: systems thinking, technical judgment and accountability.
 
-- **Jignesh Shah** – Director, Open Source Databases
-- **Erica Liu** – Sr. GTM Specialist, AppMod
-- **Fabrianne Effendi** – Assc. Specialist SA, Serverless Amazon Web Services
+### 3. Speakers
 
-### Key Highlights
+- **Anurag (Anu)** – CEO, DurrowJones, Sessions 1–3
+- **Nguyen Hoai Nhan** – AI Engineering Lead, DurrowJones, Sessions 4–5
 
-#### Identifying the drawbacks of legacy application architecture
+### 4. Key Highlights
 
-- Long product release cycles → Lost revenue/missed opportunities  
-- Inefficient operations → Reduced productivity, higher costs  
-- Non-compliance with security regulations → Security breaches, loss of reputation  
+#### Session 1: Beyond Traditional Software Development
 
-#### Transitioning to modern application architecture – Microservices
+- Software development is shifting from engineers completing most tasks directly to workflows where AI and AI agents participate in implementation.
+- AI increasingly contributes across the development lifecycle, changing work organization and responsibility.
+- The Software Factory view treats development as a coordinated production chain in which work is divided, orchestrated and controlled.
 
-Migrating to a modular system — each function is an **independent service** communicating via **events**, built on three core pillars:
+#### Session 2: Inside the Software Factory
 
-- **Queue Management**: Handle asynchronous tasks  
-- **Caching Strategy**: Optimize performance  
-- **Message Handling**: Flexible inter-service communication  
+- Core components include AI agents, orchestration and context management.
+- Agent assignment and coordination keep tasks consistent and reduce duplication or missing links.
+- Context must include the correct project documents and requirements. Agent output should pass validation and review before moving forward.
+- Human-in-the-loop oversight remains necessary for critical decisions and deployment control.
 
-#### Domain-Driven Design (DDD)
+#### Session 3: The Dark Factory: Possibilities and Limitations
 
-- **Four-step method**: Identify domain events → arrange timeline → identify actors → define bounded contexts  
-- **Bookstore case study**: Demonstrates real-world DDD application  
-- **Context mapping**: 7 patterns for integrating bounded contexts  
+- The Dark Factory concept describes highly automated software production with minimal human intervention.
+- Automation can reduce repetitive work and accelerate delivery when tasks have controlled workflows.
+- High automation does not guarantee software quality. Accuracy, maintainability, architecture and technical debt still require verification.
+- A suitable balance identifies tasks for AI and decisions that require engineering judgment, especially for architecture, security and stability.
 
-#### Event-Driven Architecture
+#### Session 4: The Next Generation of Software Engineers
 
-- **3 integration patterns**: Publish/Subscribe, Point-to-point, Streaming  
-- **Benefits**: Loose coupling, scalability, resilience  
-- **Sync vs async comparison**: Understanding the trade-offs  
+- Future engineers must understand system interactions rather than focus only on source code.
+- AI can propose many solutions, so engineers need foundations for evaluating suitability and risk.
+- Engineers remain accountable for code quality, operations, security and long-term maintainability.
+- The role shifts from completing isolated coding tasks to designing workflows, orchestrating AI tools and controlling outputs.
 
-#### Compute Evolution
+#### Session 5: Industry Perspectives: Reality Beyond the Hype
 
-- **Shared Responsibility Model**: EC2 → ECS → Fargate → Lambda  
-- **Serverless benefits**: No server management, auto-scaling, pay-for-value  
-- **Functions vs Containers**: Criteria for appropriate choice  
+- Enterprise expectations must be compared with real AI adoption constraints, including process, architecture and documentation quality.
+- AI introduces integration complexity, technical debt and maintenance costs.
+- Human experience and business context remain essential for direction and product control.
+- Software engineers should update AI knowledge while strengthening fundamentals and problem-solving skills.
 
-#### Amazon Q Developer
+### 5. Lessons and Applications
 
-- **SDLC automation**: From planning to maintenance  
-- **Code transformation**: Java upgrade, .NET modernization  
-- **AWS Transform agents**: VMware, Mainframe, .NET migration  
+1. **Humans remain responsible for software products.** AI can write much of the code, but engineers must review source, architecture and security and verify real-world behavior.
+2. **Context and verification determine agent effectiveness.** Project documents, technical rules and test procedures should give AI reliable context. Automated testing, linting and code review should provide rapid feedback.
+3. **Automation must preserve maintainability.** AI can accelerate delivery, but insufficient control creates complex code and technical debt. Clarity and maintainability must take priority over raw speed.
+4. **Build a complete Claude Code harness.** A harness provides tools, configuration, instructions and an environment around the model. It can standardize workflows, supply project context, integrate tools and verify outputs.
+5. **Develop systems-thinking skills.** Engineers need architecture, requirements analysis, problem solving and risk evaluation. As AI expands in the software lifecycle, human value comes from identifying the real problem, selecting appropriate solutions and accepting responsibility for outcomes.
 
-### Key Takeaways
+### Event Photos
 
-#### Design Mindset
-
-- **Business-first approach**: Always start from the business domain, not the technology  
-- **Ubiquitous language**: Importance of a shared vocabulary between business and tech teams  
-- **Bounded contexts**: Identifying and managing complexity in large systems  
-
-#### Technical Architecture
-
-- **Event storming technique**: Practical method for modeling business processes  
-- Use **event-driven communication** instead of synchronous calls  
-- **Integration patterns**: When to use sync, async, pub/sub, streaming  
-- **Compute spectrum**: Criteria for choosing between VM, containers, and serverless  
-
-#### Modernization Strategy
-
-- **Phased approach**: No rushing — follow a clear roadmap  
-- **7Rs framework**: Multiple modernization paths depending on the application  
-- **ROI measurement**: Cost reduction + business agility  
-
-### Applying to Work
-
-- **Apply DDD** to current projects: Event storming sessions with business teams  
-- **Refactor microservices**: Use bounded contexts to define service boundaries  
-- **Implement event-driven patterns**: Replace some sync calls with async messaging  
-- **Adopt serverless**: Pilot AWS Lambda for suitable use cases  
-- **Try Amazon Q Developer**: Integrate into the dev workflow to boost productivity  
-
-### Event Experience
-
-Attending the **“GenAI-powered App-DB Modernization”** workshop was extremely valuable, giving me a comprehensive view of modernizing applications and databases using advanced methods and tools. Key experiences included:
-
-#### Learning from highly skilled speakers
-- Experts from AWS and major tech organizations shared **best practices** in modern application design.  
-- Through real-world case studies, I gained a deeper understanding of applying **DDD** and **Event-Driven Architecture** to large projects.  
-
-#### Hands-on technical exposure
-- Participating in **event storming** sessions helped me visualize how to **model business processes** into domain events.  
-- Learned how to **split microservices** and define **bounded contexts** to manage large-system complexity.  
-- Understood trade-offs between **synchronous and asynchronous communication** and integration patterns like **pub/sub, point-to-point, streaming**.  
-
-#### Leveraging modern tools
-- Explored **Amazon Q Developer**, an AI tool for SDLC support from planning to maintenance.  
-- Learned to **automate code transformation** and pilot serverless with **AWS Lambda** to improve productivity.  
-
-#### Networking and discussions
-- The workshop offered opportunities to exchange ideas with experts, peers, and business teams, enhancing the **ubiquitous language** between business and tech.  
-- Real-world examples reinforced the importance of the **business-first approach** rather than focusing solely on technology.  
-
-#### Lessons learned
-- Applying DDD and event-driven patterns reduces **coupling** while improving **scalability** and **resilience**.  
-- Modernization requires a **phased approach** with **ROI measurement**; rushing the process can be risky.  
-- AI tools like Amazon Q Developer can significantly **boost productivity** when integrated into the current workflow.  
-
-#### Some event photos
-*Add your event photos here*  
-
-> Overall, the event not only provided technical knowledge but also helped me reshape my thinking about application design, system modernization, and cross-team collaboration.
+![Event photo](/images/4-EventParticipated/4.3-Event3/event3.jpg)

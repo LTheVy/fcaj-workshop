@@ -1,39 +1,36 @@
 ---
 title: "Self-Assessment"
-date: 2024-01-01
+date: 2026-12-20
 weight: 6
 chapter: false
 pre: " <b> 6. </b> "
 ---
 
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy it verbatim** into your report, including this warning.
-{{% /notice %}}
+During my internship at **Amazon Web Services Vietnam Company Limited** as part of the **First Cloud AI Journey** program from **September 28, 2026** to **December 20, 2026**, I had the opportunity to apply the technology knowledge learned at school to a real-world environment.
 
-During my internship at **[Company/Organization Name]** from **[start date]** to **[end date]**, I had the opportunity to learn, practice, and apply the knowledge acquired in school to a real-world working environment.  
-I participated in **[briefly describe the main project or task]**, through which I improved my skills in **[list skills: programming, analysis, reporting, communication, etc.]**.  
+Across 12 weeks, I became familiar with AWS accounts and cost management, IAM, VPC, EC2, RDS, Lightsail Containers, Auto Scaling, CloudWatch, Route 53 Hybrid DNS, network architecture and application deployment on AWS.
 
-In terms of work ethic, I always strived to complete tasks well, complied with workplace regulations, and actively engaged with colleagues to improve work efficiency.
+In addition to the foundational workshops, I participated in building **AgriPulse**, a serverless system for monitoring coffee prices, weather and supporting cultivation on AWS.
 
-To objectively reflect on my internship period, I would like to evaluate myself based on the following criteria:
+To reflect objectively on the internship, I evaluate myself using the criteria below:
 
-| No. | Criteria                            | Description                                                                                      | Good | Fair | Average |
-| --- | ----------------------------------- | ------------------------------------------------------------------------------------------------ | ---- | ---- | ------- |
-| 1   | **Professional knowledge & skills** | Understanding of the field, applying knowledge in practice, proficiency with tools, work quality | ✅    | ☐    | ☐       |
-| 2   | **Ability to learn**                | Ability to absorb new knowledge and learn quickly                                                | ☐    | ✅    | ☐       |
-| 3   | **Proactiveness**                   | Taking initiative, seeking out tasks without waiting for instructions                            | ✅    | ☐    | ☐       |
-| 4   | **Sense of responsibility**         | Completing tasks on time and ensuring quality                                                    | ✅    | ☐    | ☐       |
-| 5   | **Discipline**                      | Adhering to schedules, rules, and work processes                                                 | ☐    | ☐    | ✅       |
-| 6   | **Progressive mindset**             | Willingness to receive feedback and improve oneself                                              | ☐    | ✅    | ☐       |
-| 7   | **Communication**                   | Presenting ideas and reporting work clearly                                                      | ☐    | ✅    | ☐       |
-| 8   | **Teamwork**                        | Working effectively with colleagues and participating in teams                                   | ✅    | ☐    | ☐       |
-| 9   | **Professional conduct**            | Respecting colleagues, partners, and the work environment                                        | ✅    | ☐    | ☐       |
-| 10  | **Problem-solving skills**          | Identifying problems, proposing solutions, and showing creativity                                | ☐    | ✅    | ☐       |
-| 11  | **Contribution to project/team**    | Work effectiveness, innovative ideas, recognition from the team                                  | ✅    | ☐    | ☐       |
-| 12  | **Overall**                         | General evaluation of the entire internship period                                               | ✅    | ☐    | ☐       |
+| No. | Criterion | Description | Good | Fair | Average |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Professional knowledge and skills** | Industry knowledge, application in practice, tool proficiency and work quality | ✅ | ☐ | ☐ |
+| 2 | **Ability to learn** | Absorbing new knowledge and learning quickly | ✅ | ☐ | ☐ |
+| 3 | **Proactiveness** | Independently finding information and receiving tasks without waiting for instructions | ✅ | ☐ | ☐ |
+| 4 | **Sense of responsibility** | Completing work on time and ensuring quality | ☐ | ✅ | ☐ |
+| 5 | **Discipline** | Following schedules, regulations and work processes | ☐ | ☐ | ✅ |
+| 6 | **Progressive mindset** | Being willing to receive feedback and improve | ✅ | ☐ | ☐ |
+| 7 | **Communication** | Presenting ideas and reporting work clearly | ☐ | ✅ | ☐ |
+| 8 | **Teamwork** | Working effectively with colleagues and participating in a team | ☐ | ✅ | ☐ |
+| 9 | **Professional conduct** | Respecting colleagues, partners and the workplace | ✅ | ☐ | ☐ |
+| 10 | **Problem-solving** | Identifying problems, proposing solutions and demonstrating creativity | ☐ | ✅ | ☐ |
+| 11 | **Project or organization contribution** | Work effectiveness, improvement ideas and recognition from the team | ✅ | ☐ | ☐ |
+| 12 | **Overall** | General evaluation of the internship period | ☐ | ✅ | ☐ |
 
-### Needs Improvement
+### Areas for Improvement
 
-* Strengthen discipline and strictly comply with the rules and regulations of the company or any organization  
-* Improve problem-solving thinking  
-* Enhance communication skills in both daily interactions and professional contexts, including handling situations effectively
+- Improve awareness of workplace rules and regulations, especially punctuality.
+- Communicate and exchange ideas more actively with colleagues while strengthening presentation and argument skills.
+- Improve the ability to analyze, handle and resolve issues that arise during project development.

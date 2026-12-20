@@ -6,52 +6,54 @@ chapter: false
 pre: " <b> 3.3. </b> "
 ---
 
-## Designing a Serverless Batch Pipeline with EventBridge Scheduler and DynamoDB GSI
+## Designing a serverless batch pipeline with EventBridge Scheduler and DynamoDB GSI: architectural decisions from implementation
 
-### Publication Details
+### Post Information
 
 - **Author** · Triệu Phúc Hiếu
-- **Published** · 27 November 2026, 14:37
+- **Published** · November 27, 2026, 14:37
 - **Community** · AWS Study Group VN
-- [View the original Facebook post](https://www.facebook.com/photo?fbid=2408790806615152&set=gm.2351171968981095&idorvanity=660548818043427)
+- [View the original post on Facebook](https://www.facebook.com/photo?fbid=2408790806615152&set=gm.2351171968981095&idorvanity=660548818043427)
 
-## Core content
+## Main Content
 
-Every morning, the batch lists subscribers, fetches weather by district, and sends notices. The path is **EventBridge Scheduler → Lambda → district query on a DynamoDB GSI → one Weather API call per district → notifications**.
+Every morning, the system retrieves subscribers, fetches weather by district and sends notifications. The flow is **EventBridge Scheduler → Lambda → DynamoDB GSI query by district → one Weather API call per district → notification delivery**.
 
 ### 1. EventBridge Scheduler or Step Functions?
 
-The batch lists subscribers, fetches weather, and sends notifications. The author chose **EventBridge Scheduler + Lambda** at **06:30 Vietnam time** using cron(30 6 * * ? *), timezone **Asia/Ho_Chi_Minh**, and Flexible Time Window **OFF**.
+The batch currently performs three activities: reads subscribers, fetches weather and creates and sends notifications. The author chose **EventBridge Scheduler + Lambda**, running at **06:30 Vietnam time** using `cron(30 6 * * ? *)`, timezone `Asia/Ho_Chi_Minh` and Flexible Time Window `OFF`.
 
-The post cites **US East (N. Virginia) pricing in November 2026**: Standard at **USD 25 per million transitions** with 4,000 free transitions per month, Express at **USD 1 per million requests** plus duration and memory, and **14 million free Scheduler invocations per month**. At roughly 30 runs per month, workflow complexity drove the choice. Step Functions is useful for workflows requiring fan-out/fan-in, branching, state tracking, or step-specific retries.
+Reference prices cited for **US East (N. Virginia), November 2026** include Standard **$25 per million transitions**, 4,000 free transitions per month, Express **$1 per million requests** plus duration and memory, and Scheduler's free tier of 14 million invocations per month. With roughly 30 runs per month, implementation complexity is the dominant factor. Step Functions is preferable when fan-out/fan-in, branching, state management or per-step retry behavior is needed.
 
 ### 2. Two retry layers and idempotency
 
-Scheduler retries **delivering** an event to the target. Lambda asynchronous invocation retries **processing** after acceptance. The experiment sets a **1,800-second** maximum event age for both layers, **two retries** at Scheduler with an SQS Standard DLQ, and **one retry** at Lambda with an on-failure destination.
+Scheduler retries event delivery to the target. Lambda asynchronously retries event processing after Lambda receives the event. The test configuration used a maximum event age of **1,800 seconds** for both layers, **2 Scheduler retries** with an SQS Standard DLQ and **1 Lambda retry** with an on-failure destination.
 
-Each notification record uses **(date, recipient)** as its key. A conditional write using **attribute_not_exists** allows one invocation to claim it. A crash after claiming and before sending can skip a notification. The proposed improvement claims the record with **PROCESSING** and **lease_expires_at**, records **SENT** on success, and allows a claim after lease expiry. A crash after the send and before the SENT update can still yield a duplicate. The author prefers fewer missed weather notices. AWS Lambda Powertools offers a utility worth evaluating, while send-side effects still need an explicit policy.
+The notification record key is `(day, recipient)`. A conditional write with `attribute_not_exists` helps only one invocation claim a record. If the function stops after claiming it and before sending, a notification can be lost. A stronger design uses `PROCESSING` plus `lease_expires_at`, updates `SENT` after delivery and claims again only after lease expiration. If delivery succeeds but `SENT` is not updated, another invocation may send a duplicate.
 
-### 3. A sparse GSI keyed by district
+AWS Lambda Powertools Idempotency is an option to evaluate, but the implementation must also define how the application handles side effects.
 
-Using status = ACTIVE as the partition key concentrates activity on very few values and requires grouping in the application. The revised design uses **active_district** as the partition key, **user_id** as the sort key, and an **INCLUDE** projection for necessary fields. U001, U002, and U004 map to CU_MGAR, KRONG_PAC, and BUON_MA_THUOT, respectively. Inactive U003 has no active_district and stays out of the sparse index.
+### 3. A sparse GSI by district
 
-The batch needs a list of supported districts. Remove active_district in the same UpdateItem that marks a subscriber inactive. GSI reads are eventually consistent. If an unsubscribe must take effect immediately, recheck the base-table item before sending. A disproportionately busy district can be split into shards such as BUON_MA_THUOT#0..N.
+Using `status = ACTIVE` as the partition key concentrates traffic in a few values and forces application-side grouping. Instead, `active_district` is a more useful partition key, `user_id` is the sort key and the INCLUDE projection contains only needed attributes. Examples: U001 → CU_MGAR, U002 → KRONG_PAC, U004 → BUON_MA_THUOT. U003 is INACTIVE and therefore has no `active_district`, so it is absent from the sparse index.
 
-### 4. One Weather API call per district
+The application needs a list of supported districts and must remove `active_district` in the same UpdateItem operation when a subscriber becomes INACTIVE. GSIs provide eventual consistency. For immediate unsubscription, read the base table item before sending. A hot district can be sharded, for example `BUON_MA_THUOT#0..N`.
 
-Query subscribers by district, fetch weather once, reuse the response, and create one notification per recipient. With **25 subscribers** in **Cư M’gar, Krông Pắc, and Buôn Ma Thuột**, the example cuts API calls from **25 to 3** by grouping work and reusing data.
+### 4. Call the Weather API once per district
 
-### 5. When to change the design
+Query subscribers district by district, fetch weather once and reuse the result to generate messages for every recipient. With **25 subscribers** in **Cư M'gar, Krông Pắc and Buôn Ma Thuột**, calls decrease from **25 to 3**. This reduction comes from grouping and data reuse.
 
-Distributed Map is a fit for larger datasets, such as files read from S3 via ItemReader. This design does not query DynamoDB directly through ItemReader. A Query using the SDK integration can feed a Map, subject to the **256 KiB** state payload limit. As the batch grows, an intermediate option is to enqueue districts on SQS and let Lambda process districts concurrently. Lambda's **15-minute** maximum timeout is another trigger for reassessing the single-function approach.
+### 5. When should the architecture change?
+
+Distributed Map is useful for large datasets, such as reading files through an ItemReader on S3. This design does not use ItemReader to query DynamoDB directly. SDK integration can perform a Query and place the result into Map, but State payloads are limited to **256 KiB**. For larger batches, an intermediate step can place each district into SQS for parallel Lambda processing. Lambda's **15-minute timeout** is another trigger to reconsider a monolithic function.
 
 ### 6. Takeaways
 
-Choose orchestration based on the workflow, make retries idempotent in the application, design keys for access patterns, and group recipients around shared data. These decisions matter even for a small batch.
+Choose orchestration according to the workflow, implement application-level idempotency, select keys based on access patterns and group recipients by shared data. These decisions add value even for a small batch.
 
-## Architecture Diagram
+## Diagram
 
-![EventBridge Scheduler, Lambda, DynamoDB sparse GSI, and Weather API workflow](../../images/3-BlogsPosted/serverless-weather-batch-pipeline.png)
+![EventBridge Scheduler, Lambda, DynamoDB sparse GSI and Weather API flow](/images/3-BlogsPosted/serverless-weather-batch-pipeline.png)
 
 ## References
 

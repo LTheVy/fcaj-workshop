@@ -6,40 +6,40 @@ chapter: false
 pre: " <b> 3.2. </b> "
 ---
 
-## Handling 1,000+ Requests per Second: A Q&A on Decoupling with SQS, DLQ, and EventBridge
+## Handling 1,000+ concurrent requests: Load isolation with SQS, DLQ and EventBridge
 
-### Publication Details
+### Post Information
 
 - **Author** · Khắc Dương
-- **Published** · 26 November 2026, 21:38
+- **Published** · November 26, 2026, 21:38
 - **Community** · AWS Study Group VN
-- [View the original Facebook post](https://www.facebook.com/photo?fbid=1889135855852523&set=gm.2350425189055773&idorvanity=660548818043427)
+- [View the original post on Facebook](https://www.facebook.com/photo?fbid=1889135855852523&set=gm.2350425189055773&idorvanity=660548818043427)
 
-## Core content
+## Main Content
 
-The post uses a flash sale or a widespread incident producing a burst of **1,000+ requests per second** to explain how to decouple request intake from processing.
+This article uses a flash sale or large-scale incident as an example that can generate **1,000+ requests per second**, explaining how to separate request intake from request processing.
 
-### Q1. Why enqueue to SQS instead of invoking the processing Lambda directly?
+### Q1. Why place SQS between API Gateway and Lambda?
 
-API Gateway integrates with SQS SendMessage and returns **202 Accepted** only after enqueue succeeds. The **under-50-ms** Fast ACK is an illustrative target to validate under load. The example uses **FeedbackProcessingQueue**, a **30-second** visibility timeout, and **four-day** retention. In deployment, align visibility timeout with function duration and AWS guidance.
+API Gateway sends the request directly to SQS with `SendMessage` and returns **202 Accepted** after successful enqueueing. The **under 50 ms** value is an illustrative Fast ACK target that should be verified with real load testing. The example queue is `FeedbackProcessingQueue`, with a visibility timeout of **30 seconds** and a retention period of **4 days**. The timeout should match Lambda execution time and follow AWS guidance.
 
-### Q2. How does batch processing protect downstream services?
+### Q2. How does Lambda process messages in batches?
 
-The example configures an event source mapping with **BatchSize = 10**. Set an appropriate concurrency limit for the database or AI service. Batch size controls messages per invocation. **ReportBatchItemFailures** returns failed message IDs so those messages can be retried separately. The consumer still needs idempotency.
+The example event source mapping uses **BatchSize = 10**. A concurrency limit is also needed to protect databases or AI services because batch size determines messages per invocation, not total concurrency. **ReportBatchItemFailures** returns only the IDs of failed messages so successful messages do not need reprocessing. Consumers must still implement idempotency.
 
-### Q3. How does a DLQ isolate poison messages?
+### Q3. How should poison messages be handled with DLQ?
 
-The redrive policy sets **maxReceiveCount** to determine when individual messages move to **FeedbackProcessingDLQ**. Once the cause is fixed, operators can redrive retained messages to the source queue and track the result. This provides isolation and recovery within the retention period. Reliability also depends on successful enqueue, queue configuration, and duplicate handling.
+A redrive policy uses **maxReceiveCount** to define when a message moves to **FeedbackProcessingDLQ**. After the cause is fixed, operators can redrive valid messages to the source queue and monitor the result. This supports isolation and recovery within the configured retention period. Reliability also depends on enqueue behavior, retention, visibility timeout and duplicate-message handling.
 
-### Q4. How are feedback and alerts delivered?
+### Q4. How should feedback be stored and alerts published?
 
-The consumer stores feedback in the DynamoDB **CustomerFeedback** table with a **180-day** TTL and publishes to **CustomerFeedbackBus**. The **CRITICAL_NEG** EventBridge rule routes alerts through SNS to email and SMS. Telegram requires an intermediary integration. Additional consumers can be added via rules. If every saved record must produce a matching event, account for partial failure between the database write and event publication, for example with a transactional outbox.
+The consumer stores a record in the DynamoDB table **CustomerFeedback** with a **180-day TTL** and publishes an event to **CustomerFeedbackBus**. A **CRITICAL_NEG** rule sends notifications through SNS to email and SMS. Telegram requires an intermediary integration, and new targets can be added through additional rules. If every persisted response must have a corresponding event, partial success must be addressed, for example with a transactional outbox.
 
-What BatchSize and maxReceiveCount have worked well for your workload?
+How would you choose `BatchSize` and `maxReceiveCount` for a real workload?
 
-## Architecture Diagram
+## Diagram
 
-![API Gateway, SQS, Lambda, DynamoDB, EventBridge, and DLQ architecture](../../images/3-BlogsPosted/sqs-dlq-eventbridge-decoupling.png)
+![API Gateway, SQS, Lambda, DynamoDB, EventBridge and DLQ architecture](/images/3-BlogsPosted/sqs-dlq-eventbridge-decoupling.png)
 
 ## References
 

@@ -1,44 +1,36 @@
 ---
 title: "Events Participated"
-date: 2024-01-01
+date: 2026-12-20
 weight: 4
 chapter: false
 pre: " <b> 4. </b> "
 ---
 
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy it verbatim** for your report, including this warning.
-{{% /notice %}}
+During the internship, I had the opportunity to attend 3 events. Through hands-on activities, discussions with speakers and exchanges with other participants, I gained new knowledge and perspectives. In particular, I built an application with Kiro, studied CloudOps in depth and explored the challenges and opportunities of using AI in software development. These experiences broadened my technical knowledge and helped me adapt to real-world technology environments.
 
-> In this section, you should list and describe in detail the events you have participated in during your internship or work experience.  
-> 
-> Each event should be presented in the format Event 1, Event 2, Event 3…, along with the following details:
-> * Event name
-> * Date and time
-> * Location (if applicable)
-> * Your role in the event (attendee, event support, speaker, etc.)
-> * A brief description of the event’s content and main activities
-> * Outcomes or value gained (lessons learned, new skills, contribution to the team/project)
-> * This listing helps demonstrate your actual participation as well as the soft skills and experience you have gained from each event.
+### [Event 1](4.1-Event1/)
+&emsp;**Event name:** AWS re:Invent 2026 Watch & Build Party – Ho Chi Minh City
 
-During my internship, I participated in two events. Each one was a memorable experience that provided new, interesting, and useful knowledge, along with gifts and wonderful moments.
+&emsp;**Time:** 09:00–12:00, December 5, 2026
 
-### [Event 1](4.1-Event1/)  
-&emsp;**Event Name:** GenAI-powered App-DB Modernization workshop  
+&emsp;**Venue:** 26th floor, Bitexco Financial Tower, Ho Chi Minh City
 
-&emsp;**Date & Time:** 09:00, August 13, 2025  
+&emsp;**Role:** Participant and member of a mini-hackathon team
 
-&emsp;**Location:** 26th Floor, Bitexco Tower, 02 Hai Trieu Street, Saigon Ward, Ho Chi Minh City  
+### [Event 2](4.2-Event2/)
+&emsp;**Event name:** FCAJ x FPTU: Cloud Mastery
 
-&emsp;**Role:** Attendee  
+&emsp;**Time:** 09:00–12:00, December 12, 2026
 
----
+&emsp;**Venue:** 26th floor, Bitexco, 2 Hai Trieu Street, Saigon Ward, Ho Chi Minh City
 
-### [Event 2](4.2-Event2/)  
-&emsp;**Event Name:** GenAI-powered App-DB Modernization workshop  
+&emsp;**Role:** Participant
 
-&emsp;**Date & Time:** 09:00, August 13, 2025  
+### [Event 3](4.3-Event3/)
+&emsp;**Event name:** The Software Factory: What It Means for the Next Generation
 
-&emsp;**Location:** 26th Floor, Bitexco Tower, 02 Hai Trieu Street, Saigon Ward, Ho Chi Minh City  
+&emsp;**Time:** 09:00–12:00, December 19, 2026
 
-&emsp;**Role:** Attendee  
+&emsp;**Venue:** Bitexco Financial Tower, Ho Chi Minh City
+
+&emsp;**Role:** Participant

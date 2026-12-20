@@ -1,33 +1,33 @@
 ---
 title: "Blogs Posted"
-date: 2024-01-01
+date: 2026-12-20
 weight: 3
 chapter: false
 pre: " <b> 3. </b> "
 ---
 
-Three technical posts by the team, published in AWS Study Group VN.
+The team published three technical articles in AWS Study Group VN.
 
-## 1. AWS Lambda Durable Functions – How can one API request start stopping 10,000 workflows? {#blog-1}
+## 1. AWS Lambda Durable Functions – How to stop 10,000 workflows with one API request? {#blog-1}
 
-**Nhất Kha** · 19 December 2026, 16:41
+**Nhat Kha** · December 19, 2026, 16:41
 
-A 10,000-workflow shopping-cart example covering Bulk Stop, dry runs, and version filters.
+The scenario of 10,000 shopping-cart workflows and how Bulk Stop, Dry Run and version filtering address failures.
 
-[Read blog 1](./3.1-blog1/)
+[Read article 1](./3.1-blog1/)
 
-## 2. Handling 1,000+ Requests per Second: A Q&A on Decoupling with SQS, DLQ, and EventBridge
+## 2. Handling 1,000+ concurrent requests: Load isolation with SQS, DLQ and EventBridge
 
-**Khắc Dương** · 26 November 2026, 21:38
+**Khắc Dương** · November 26, 2026, 21:38
 
-Asynchronous intake, batch processing, poison-message isolation, and alert routing.
+Asynchronous intake, batch processing, error isolation and alert-event publication.
 
-[Read blog 2](./3.2-blog2/index.html)
+[Read article 2](./3.2-blog2/)
 
-## 3. Designing a Serverless Batch Pipeline with EventBridge Scheduler and DynamoDB GSI
+## 3. Serverless batch-pipeline design with EventBridge Scheduler and DynamoDB GSI
 
-**Triệu Phúc Hiếu** · 27 November 2026, 14:37
+**Triệu Phúc Hiếu** · November 27, 2026, 14:37
 
-Two retry layers, a sparse district-based GSI, and a reduction from 25 to 3 Weather API calls in the test dataset.
+Separating two retry levels, using a sparse regional GSI and reducing Weather API calls from 25 to 3.
 
-[Read blog 3](./3.3-blog3/index.html)
+[Read article 3](./3.3-blog3/)
