@@ -41,5 +41,6 @@ Mình sẵn sàng giới thiệu cho bạn bè thực tập ở đây vì nhữn
 ### Đề xuất & mong muốn
 - Bạn có đề xuất gì để cải thiện trải nghiệm trong kỳ thực tập?  
 Cần cải thiện chức năng đăng ký trên portal để có thể hiển thị thông tin một cách trực quan hơn.
+
 - Bạn có muốn tiếp tục chương trình này trong tương lai?
 Nếu có cơ hội thì mình luôn sẵn sàng tham gia trong tương lai.
